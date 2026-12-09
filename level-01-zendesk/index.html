@@ -1,0 +1,735 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Zendesk Field Guide</title>
+<meta name="claude:search" content="An interactive study guide to the Zendesk customer service platform. Readers scroll through animated sections on tickets, statuses, the agent workspace, search, macros, triggers, automations, SLAs, the Help Centre, AI, reporting, roles and pricing, then test themselves with flip-card revision questions. Teal and mint design with live interface mockups.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a long-scroll field guide; dark kelp hero, light reading bands, live UI mockups as the "photos" */
+:root{
+  --bg:#F4F7F6; --surface:#FFFFFF; --surface-2:#E9F1EE; --fg:#10292D; --muted:#4F6A6C; --line:#D3E2DE;
+  --kelp:#0E3B43; --kelp-2:#15525B; --mint:#2E9E78; --mint-soft:#D6F1E6; --coral:#E8613F; --coral-soft:#FCE3DA;
+  --amber:#C98A12; --amber-soft:#FFF3D6; --note:#FFF6D9; --note-line:#EBCB72; --violet:#6A55C8; --violet-soft:#ECE8FB;
+  --hero-fg:#EAF6F2; --hero-muted:#A9CBC4;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1A1C; --surface:#11262A; --surface-2:#163136; --fg:#E3F1EE; --muted:#9BB7B3; --line:#244247;
+  --kelp:#061316; --kelp-2:#0F2F35; --mint:#5BD3A6; --mint-soft:#143D33; --coral:#FF8A69; --coral-soft:#3D2219;
+  --amber:#F0B640; --amber-soft:#382A0E; --note:#2F2913; --note-line:#7A6524; --violet:#A797F2; --violet-soft:#25204A;
+  --hero-fg:#EAF6F2; --hero-muted:#93B8B1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1A1C; --surface:#11262A; --surface-2:#163136; --fg:#E3F1EE; --muted:#9BB7B3; --line:#244247;
+  --kelp:#061316; --kelp-2:#0F2F35; --mint:#5BD3A6; --mint-soft:#143D33; --coral:#FF8A69; --coral-soft:#3D2219;
+  --amber:#F0B640; --amber-soft:#382A0E; --note:#2F2913; --note-line:#7A6524; --violet:#A797F2; --violet-soft:#25204A;
+  --hero-fg:#EAF6F2; --hero-muted:#93B8B1; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--kelp)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.prose{max-width:66ch}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);font-weight:600}
+section.band{padding-block:clamp(56px,9vw,104px);border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:14px;margin-bottom:36px}
+.sec-head .lede{color:var(--muted);font-size:1.12rem;max-width:62ch}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{margin-bottom:8px}
+.card p{color:var(--muted);font-size:.98rem}
+.tip{background:var(--amber-soft);border:1px solid var(--note-line);border-radius:var(--r);padding:16px 18px;font-size:.98rem;display:flex;gap:12px;align-items:flex-start}
+.tip b{white-space:nowrap}
+ul.clean{margin:0;padding-left:1.15em;display:grid;gap:8px}
+ul.clean li::marker{color:var(--mint)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.s-new{background:#F7D46B;color:#4A3800}.s-open{background:#E35B5B;color:#fff}.s-pending{background:#3D8BE0;color:#fff}
+.s-hold{background:#1F2A30;color:#fff}.s-solved{background:#7C8C8E;color:#fff}.s-closed{background:#C9D2D3;color:#26363A}
+
+/* Reveal: visible at rest; only a gentle lift once in view */
+.rv{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.pre{transform:translateY(18px)}
+
+/* Hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,var(--kelp-2),transparent 60%),var(--kelp);color:var(--hero-fg);
+  margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 56px);padding-bottom:64px;overflow:hidden;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:#7FE0B9}
+.hero p.lede{color:var(--hero-muted);font-size:1.18rem;margin-top:20px;max-width:46ch}
+.hero .eyebrow{color:#7FE0B9}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px}
+.hero-stats div{display:grid}
+.hero-stats b{font-family:var(--display);font-size:1.7rem;color:#fff}
+.hero-stats span{font-size:.84rem;color:var(--hero-muted)}
+.queue{position:relative;display:grid;gap:12px}
+.tk{background:#FFFFFF;color:#10292D;border-radius:14px;padding:14px 16px;box-shadow:0 18px 40px -18px rgba(0,0,0,.55);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;animation:float 6s ease-in-out infinite}
+.tk:nth-child(2){margin-left:34px;animation-delay:-2s}.tk:nth-child(3){margin-left:12px;animation-delay:-4s}.tk:nth-child(4){margin-left:48px;animation-delay:-1s}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;color:#fff}
+.tk .t{font-weight:600;font-size:.95rem;line-height:1.3}
+.tk .m{font-family:var(--mono);font-size:.72rem;color:#5B7275}
+.tk .pill{transition:background .4s,color .4s}
+@keyframes float{50%{transform:translateY(-7px)}}
+.hero-orb{position:absolute;right:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(127,224,185,.18);pointer-events:none}
+.hero-orb::after{content:"";position:absolute;inset:60px;border-radius:50%;border:1px dashed rgba(127,224,185,.16);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.byline{background:var(--kelp);color:#EAF6F2;text-align:center;font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 16px;font-weight:600}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.toc a{flex:none;font-size:.84rem;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:99px;border:1px solid transparent}
+nav.toc a:hover,nav.toc a.on{color:var(--fg);border-color:var(--line);background:var(--surface)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--mint);width:0}
+
+/* Lifecycle */
+.life{display:grid;gap:22px}
+.track{display:flex;gap:0;align-items:center;overflow-x:auto;padding:6px 2px 10px}
+.stage{flex:1 0 108px;display:grid;justify-items:center;gap:8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:6px 4px;position:relative}
+.stage .dot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.1rem;border:3px solid var(--line);background:var(--surface);transition:transform .35s,box-shadow .35s,border-color .35s}
+.stage.on .dot{transform:scale(1.14);border-color:var(--mint);box-shadow:0 0 0 7px var(--mint-soft)}
+.stage span{font-weight:700;font-size:.92rem}
+.stage:not(:last-child)::after{content:"";position:absolute;top:33px;left:calc(50% + 34px);width:calc(100% - 68px);height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.stage.done:not(:last-child)::after{background:var(--mint)}
+.stage:focus-visible{outline:2px solid var(--mint);outline-offset:4px;border-radius:10px}
+.stage-detail{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-height:150px}
+.stage-detail .big{font-family:var(--display);font-size:2.2rem;font-weight:800}
+.stage-detail p{color:var(--muted)}
+.fade-in{animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:.25;transform:translateY(6px)}}
+
+/* Workspace mock */
+.ws{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(14,59,67,.5)}
+.ws-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--kelp);color:#D9F0EA;font-family:var(--mono);font-size:.74rem}
+.ws-bar i{width:10px;height:10px;border-radius:50%;background:#ffffff33;display:block}
+.ws-body{display:grid;grid-template-columns:170px 1fr 200px;min-height:420px}
+.ws-body>*{min-width:0}
+.ws-col{padding:16px;border-right:1px solid var(--line);font-size:.86rem}
+.ws-col:last-child{border-right:0;background:var(--surface-2)}
+.ws-col h4{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.field{display:grid;gap:3px;margin-bottom:12px}
+.field label{font-size:.72rem;color:var(--muted);font-weight:600}
+.field div{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--surface)}
+.msg{border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);background:var(--surface);position:relative}
+.msg .who{font-weight:700;font-size:.82rem;margin-bottom:3px;display:flex;justify-content:space-between;gap:8px}
+.msg .who small{overflow-wrap:anywhere;text-align:right;font-weight:400;color:var(--muted);font-family:var(--mono);font-size:.7rem}
+.msg.note{background:var(--note);border-color:var(--note-line)}
+.msg.side{border-style:dashed;border-color:var(--violet);background:var(--violet-soft)}
+.tag{display:inline-block;font-family:var(--mono);font-size:.7rem;background:var(--mint-soft);color:var(--fg);border-radius:6px;padding:2px 7px;margin:2px 3px 2px 0}
+.hot{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;font-size:.72rem;display:grid;place-items:center;animation:ping 2.2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral) 60%,transparent)}70%{box-shadow:0 0 0 12px transparent}}
+.legend{display:grid;gap:12px;counter-reset:l}
+.legend div{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:.96rem}
+.legend b.n{width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:.75rem}
+
+/* Search demo */
+.search{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sbox{display:flex;align-items:center;gap:10px;border:2px solid var(--mint);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:.95rem}
+.caret{width:2px;height:1.1em;background:var(--mint);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.results{display:grid;gap:8px;margin-top:14px}
+.res{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem;transition:opacity .3s,transform .3s}
+.res.hide{opacity:.15;transform:translateX(6px)}
+.res .k{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;color:var(--muted)}
+
+/* Macro demo */
+.macro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:stretch}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);transition:border-color .3s,background .3s}
+.step .no{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem;background:var(--surface-2);transition:background .3s,color .3s}
+.step.on{border-color:var(--mint);background:var(--mint-soft)}
+.step.on .no{background:var(--mint);color:#fff}
+.compose{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+.compose .reply{min-height:150px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.95rem;white-space:pre-wrap}
+.ph{background:var(--violet-soft);color:var(--violet);font-family:var(--mono);font-size:.82em;border-radius:5px;padding:0 4px}
+.filled{background:var(--mint-soft);border-radius:5px;padding:0 4px;font-weight:600}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;font-size:.9rem;border-radius:10px;padding:9px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:#fff}
+.btn:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+/* Rules animation */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px;align-content:start}
+.lane{position:relative;height:64px;border-radius:12px;background:var(--surface-2);overflow:hidden}
+.lane .ev{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:8px;background:var(--kelp-2);color:#fff;display:grid;place-items:center;font-size:.7rem;font-family:var(--mono)}
+.bolt{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--amber);font-size:1.6rem;opacity:0}
+.trig .ev{animation:slide 4s linear infinite}
+.trig .bolt{animation:flash 4s linear infinite}
+@keyframes slide{from{left:-34px}to{left:calc(100% + 4px)}}
+@keyframes flash{0%,44%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}62%,100%{opacity:0}}
+.clock{width:64px;height:64px;border-radius:50%;border:3px solid var(--mint);position:relative;margin:0 auto}
+.clock::before{content:"";position:absolute;left:50%;top:8px;width:3px;height:24px;margin-left:-1.5px;background:var(--fg);transform-origin:50% 24px;animation:spin 4s linear infinite;border-radius:2px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.cmp td:first-child{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+
+/* SLA */
+.sla-live{display:grid;gap:12px}
+.slarow{display:grid;grid-template-columns:120px 1fr 92px;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--mint);transition:width 1s linear,background .4s}
+.badge{font-family:var(--mono);font-weight:600;font-size:.8rem;text-align:center;border-radius:8px;padding:4px 6px;background:var(--mint-soft);font-variant-numeric:tabular-nums}
+.badge.warn{background:var(--amber-soft);color:var(--amber)}
+.badge.breach{background:var(--coral);color:#fff}
+.metrics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.metric{border-left:3px solid var(--mint);padding:4px 0 4px 14px}
+.metric b{display:block;font-family:var(--display);font-size:1.05rem}
+.metric span{color:var(--muted);font-size:.93rem}
+
+/* Help centre tree */
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:10px;font-size:.95rem}
+.node{display:flex;align-items:center;gap:10px}
+.node .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.l1 .ic{background:var(--kelp-2);color:#fff}.l2 .ic{background:var(--mint-soft);color:var(--mint)}.l3 .ic{background:var(--surface-2);color:var(--muted)}
+.l2{margin-left:28px}.l3{margin-left:56px}
+.funnel{display:grid;gap:8px}
+.fun{border-radius:10px;padding:12px 16px;color:#fff;font-weight:600;display:flex;justify-content:space-between;gap:10px;margin-inline:auto;font-size:.95rem}
+.fun small{font-weight:400;opacity:.85}
+
+/* Channels */
+.ch{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:start}
+.ch .ic{width:48px;height:48px;border-radius:14px;background:var(--mint-soft);display:grid;place-items:center;color:var(--mint)}
+.ch svg{width:24px;height:24px}
+
+/* AI */
+.ai{background:linear-gradient(160deg,var(--kelp),var(--kelp-2));color:var(--hero-fg);border-top:0}
+.ai .eyebrow{color:#7FE0B9}.ai .sec-head .lede{color:var(--hero-muted)}
+.ai .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.ai .card h3{color:#fff}.ai .card p{color:var(--hero-muted)}
+.chat{display:grid;gap:10px;max-width:520px}
+.bub{max-width:85%;padding:11px 14px;border-radius:16px;font-size:.94rem;animation:pop .5s both}
+.bub.c{background:#fff;color:#10292D;border-bottom-left-radius:4px}
+.bub.a{justify-self:end;background:#2E9E78;color:#fff;border-bottom-right-radius:4px}
+.bub.sys{justify-self:center;background:transparent;color:var(--hero-muted);font-family:var(--mono);font-size:.72rem;padding:2px}
+@keyframes pop{from{transform:translateY(8px) scale(.97);opacity:.3}}
+
+/* Pricing */
+.plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px;align-content:start}
+.plan .price{font-family:var(--display);font-size:2.1rem;font-weight:800}
+.plan .price small{font-size:.85rem;font-weight:500;color:var(--muted);font-family:var(--body)}
+.plan.feat{border:2px solid var(--mint)}
+.plan p{color:var(--muted);font-size:.93rem}
+
+/* Flashcards */
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.flip{perspective:1000px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:190px}
+.flip .in{position:relative;width:100%;height:100%;min-height:190px;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:20px;display:grid;align-content:space-between;gap:12px;border:1px solid var(--line);background:var(--surface)}
+.face.back{transform:rotateY(180deg);background:var(--kelp-2);color:#fff;border-color:var(--kelp-2)}
+.face .q{font-size:.98rem}
+.face .a{font-family:var(--display);font-size:1.45rem;font-weight:800;color:#7FE0B9}
+.face small{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.face.back small{color:#A9CBC4}
+.flip:focus-visible .face{outline:2px solid var(--mint);outline-offset:3px}
+.score{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;color:var(--muted)}
+
+footer{padding-block:48px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer a{color:var(--mint)}
+footer ul{padding-left:1.1em;display:grid;gap:4px}
+
+@media (max-width:900px){
+  .hero-grid,.macro,.rules,#wsgrid{grid-template-columns:1fr!important}
+  .ws-body{grid-template-columns:1fr}
+  .ws-col{border-right:0;border-bottom:1px solid var(--line)}
+  .stage-detail{grid-template-columns:1fr}
+}
+@media (max-width:520px){.slarow{grid-template-columns:1fr 80px}.slarow .bar{grid-column:1/-1;grid-row:2}.tk:nth-child(n){margin-left:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<header class="hero">
+  <div class="wrap" style="margin-bottom:22px"><div class="eyebrow" style="font-size:.9rem">Kinza Kanwal · Level Up, One Topic at a Time</div></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Field guide · December 2026</div>
+      <h1 style="margin-top:14px">Zendesk, from <em>first ticket</em> to full automation</h1>
+      <p class="lede">Everything an agent or admin needs to know: tickets and statuses, the agent workspace, macros, triggers, automations, SLAs, the Help Centre, AI, and how it's priced. Scroll, tap and test yourself as you go.</p>
+      <div class="hero-stats">
+        <div><b>2007</b><span>Founded in Copenhagen</span></div>
+        <div><b>6</b><span>Ticket statuses</span></div>
+        <div><b>18</b><span>Topics covered</span></div>
+      </div>
+    </div>
+    <div class="queue" aria-label="Animated example of a ticket queue">
+      <div class="tk"><div class="av" style="background:#E8613F">MS</div><div><div class="t">Refund not received for order #A-2291</div><div class="m">#48213 · Email · High</div></div><span class="pill s-new" data-cycle>New</span></div>
+      <div class="tk"><div class="av" style="background:#3D8BE0">JT</div><div><div class="t">Can't log in after password reset</div><div class="m">#48207 · Messaging · Urgent</div></div><span class="pill s-open" data-cycle>Open</span></div>
+      <div class="tk"><div class="av" style="background:#6A55C8">AK</div><div><div class="t">Where do I change my billing address?</div><div class="m">#48199 · Web form · Low</div></div><span class="pill s-pending" data-cycle>Pending</span></div>
+      <div class="tk"><div class="av" style="background:#2E9E78">RL</div><div><div class="t">Delivery driver left parcel at wrong door</div><div class="m">#48188 · Voice · Normal</div></div><span class="pill s-solved" data-cycle>Solved</span></div>
+    </div>
+  </div>
+  <div class="hero-orb" aria-hidden="true"></div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="byline">Kinza Kanwal · Level Up, One Topic at a Time</div>
+  <div class="wrap" id="navlinks">
+    <a href="#about">Overview</a><a href="#terms">Terms</a><a href="#lifecycle">Lifecycle</a><a href="#workspace">Workspace</a><a href="#search">Search</a><a href="#macros">Macros</a><a href="#rules">Triggers &amp; automations</a><a href="#sla">SLAs</a><a href="#routing">Routing</a><a href="#helpcentre">Help Centre</a><a href="#channels">Channels</a><a href="#ai">AI</a><a href="#reporting">Reporting</a><a href="#admin">Admin</a><a href="#pricing">Pricing</a><a href="#best">Best practice</a><a href="#revise">Revise</a>
+  </div>
+  <div class="progress" id="prog"></div>
+</nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="about"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">01 · Overview</div><h2>What is Zendesk?</h2>
+  <p class="lede">A cloud customer service platform. Requests arrive by email, chat, messaging, phone, social media or API, and each one becomes a <b>ticket</b> that agents track, prioritise and solve in one place.</p></div>
+  <div class="grid g2">
+    <div class="card rv"><h3>What it gives a support team</h3>
+      <ul class="clean">
+        <li>One inbox for every channel, with the customer's full history beside each ticket</li>
+        <li>Business rules that automate routing, notifications and follow-ups</li>
+        <li>SLA targets that make response times measurable</li>
+        <li>A Help Centre so customers can solve problems themselves</li>
+        <li>Reporting, quality tools and AI agents that resolve requests on their own</li>
+      </ul></div>
+    <div class="card rv"><h3>Company snapshot</h3>
+      <div class="tbl" style="border:0"><table>
+        <tr><td>Founded</td><td>2007, Copenhagen; now headquartered in San Francisco</td></tr>
+        <tr><td>Owner</td><td>Private since Nov 2022 (Hellman &amp; Friedman and Permira, about US$10.2B)</td></tr>
+        <tr><td>CEO</td><td>Tom Eggemeier</td></tr>
+        <tr><td>2026 moves</td><td>Bought AI agent company Forethought (Mar); launched the "Autonomous Service Workforce" at Relate (May)</td></tr>
+        <tr><td>Product lines</td><td>Customer Service (Zendesk Suite) and Employee Service (IT, HR, facilities)</td></tr>
+      </table></div></div>
+  </div>
+</div></section>
+
+<!-- 2 -->
+<section class="band" id="terms"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">02 · Building blocks</div><h2>The words you'll hear every day</h2>
+  <p class="lede">Almost every feature in Zendesk acts on one of these objects.</p></div>
+  <div class="grid g4">
+    <div class="card rv"><h3>Ticket</h3><p>One customer request: its comments, status, priority, assignee, tags and fields.</p></div>
+    <div class="card rv"><h3>Requester</h3><p>The person who asked for help. Each ticket has exactly one.</p></div>
+    <div class="card rv"><h3>Agent</h3><p>Staff who work tickets: public replies and internal notes.</p></div>
+    <div class="card rv"><h3>Admin</h3><p>Configures channels, rules, users, roles and settings.</p></div>
+    <div class="card rv"><h3>Group</h3><p>A team of agents, such as Billing or Tier 2. Tickets go to a group, an agent, or both.</p></div>
+    <div class="card rv"><h3>Organisation</h3><p>A set of end users, usually one company, for shared visibility and routing.</p></div>
+    <div class="card rv"><h3>Tags</h3><p>Keywords on tickets, users and organisations, used by views, rules and reports.</p></div>
+    <div class="card rv"><h3>Fields &amp; forms</h3><p>System and custom fields, grouped into forms per request type.</p></div>
+    <div class="card rv"><h3>Views</h3><p>Saved ticket lists, like "Unassigned tickets", that organise the queue.</p></div>
+    <div class="card rv"><h3>CCs &amp; followers</h3><p>CCs see the public thread. Followers are agents who get updates privately.</p></div>
+    <div class="card rv"><h3>Brand</h3><p>With multibrand, one account runs several brands, each with its own Help Centre.</p></div>
+    <div class="card rv"><h3>End user</h3><p>A customer who submits and views their own requests.</p></div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="lifecycle"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">03 · Ticket lifecycle</div><h2>Six statuses, one journey</h2>
+  <p class="lede">Tap a status to see what it means. The status tells everyone whose move it is next.</p></div>
+  <div class="life rv">
+    <div class="track" role="tablist" id="track"></div>
+    <div class="stage-detail" id="stageDetail" aria-live="polite"></div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card rv"><h3>Priority</h3><p><span class="pill s-solved">Low</span> <span class="pill s-pending">Normal</span> <span class="pill s-new">High</span> <span class="pill s-open">Urgent</span></p><p style="margin-top:10px">Priority usually drives SLA targets and the order agents work through a view.</p></div>
+    <div class="card rv"><h3>Type</h3><p><b>Question</b>, <b>Incident</b>, <b>Problem</b>, <b>Task</b>. One Problem ticket can have many linked Incidents (one outage, many reports), and solving the Problem solves them all. A Task can carry a due date.</p></div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="band" id="workspace"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">04 · Agent Workspace</div><h2>Where agents actually work</h2>
+  <p class="lede">Every channel lands in the same ticket view. The numbered markers point to the parts you need to know.</p></div>
+  <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:26px" id="wsgrid">
+    <div class="ws rv" aria-label="Illustration of the agent workspace">
+      <div class="ws-bar"><i></i><i></i><i></i><span style="margin-left:8px">#48213 · Refund not received for order #A-2291</span></div>
+      <div class="ws-body">
+        <div class="ws-col" style="position:relative"><span class="hot">1</span><h4>Properties</h4>
+          <div class="field"><label>Status</label><div><span class="pill s-open">Open</span></div></div>
+          <div class="field"><label>Assignee</label><div>Billing / Priya N.</div></div>
+          <div class="field"><label>Priority</label><div>High</div></div>
+          <div class="field"><label>Tags</label><div><span class="tag">refund</span><span class="tag">vip</span></div></div>
+        </div>
+        <div class="ws-col"><h4>Conversation</h4>
+          <div class="msg"><div class="who">Maya S. <small>Public · 09:12</small></div>It's been 10 days and my refund for #A-2291 still hasn't arrived.</div>
+          <div class="msg"><div class="who">Priya N. <small>Public reply · 09:40</small></div>Hi Maya, sorry for the wait. I'm checking with our payments team now.</div>
+          <div class="msg note"><span class="hot">2</span><div class="who">Priya N. <small>Internal note</small></div>Refund shows as issued on our side. Asking the payment provider.</div>
+          <div class="msg side"><span class="hot">3</span><div class="who">Side conversation <small>to payments@vendor</small></div>Can you confirm the settlement date for txn 88-1943?</div>
+        </div>
+        <div class="ws-col" style="position:relative"><span class="hot">4</span><h4>Context panel</h4>
+          <div class="field"><label>Customer</label><div>Maya S. · maya@example.com</div></div>
+          <div class="field"><label>Organisation</label><div>Example Retail Co.</div></div>
+          <div class="field"><label>Ticket history</label><div>3 earlier tickets · last: delivery delay (solved)</div></div>
+          <div class="field"><label>Knowledge</label><div>"How refunds work" article</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend rv">
+      <div><b class="n">1</b><span><b>Ticket properties.</b> Status, assignee, group, priority, type, tags and custom fields.</span></div>
+      <div><b class="n">2</b><span><b>Internal note.</b> Yellow, and visible only to agents. Used for handovers and investigation.</span></div>
+      <div><b class="n">3</b><span><b>Side conversation.</b> A thread by email, Slack, Teams or child ticket with people outside the ticket. It stays <b>linked to the parent ticket</b> and the requester never sees it.</span></div>
+      <div><b class="n">4</b><span><b>Context panel.</b> The customer's profile, organisation, ticket history, apps and help articles.</span></div>
+      <div class="tip" style="display:block"><b>Exam trap:</b> side conversations are not separate, unlinked emails. They live inside the original ticket.</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:24px">
+    <div class="card rv"><h3>Merge</h3><p>Combine duplicate tickets from the same customer, keeping every comment.</p></div>
+    <div class="card rv"><h3>Collision detection</h3><p>Shows when another agent is viewing or editing the same ticket.</p></div>
+    <div class="card rv"><h3>Suspended tickets</h3><p>Suspected spam held for review instead of becoming a ticket.</p></div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="search"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">05 · Search</div><h2>Find anything from a fragment</h2>
+  <p class="lede"><b>Global search</b> is for when you have general or partial <b>information</b>: a customer name, email address, ticket subject or organisation name. Searching a name or email opens the <b>user record</b>, with identity details and <b>ticket history</b>.</p></div>
+  <div class="grid g2">
+    <div class="search rv" aria-label="Animated search example">
+      <div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="typed"></span><span class="caret"></span></div>
+      <div class="results" id="results">
+        <div class="res" data-k="maya"><span class="pill s-new">User</span><span>Maya S. · maya@example.com</span><span class="k">3 tickets</span></div>
+        <div class="res" data-k="refund"><span class="pill s-open">Ticket</span><span>#48213 Refund not received</span><span class="k">Open</span></div>
+        <div class="res" data-k="example"><span class="pill s-hold">Org</span><span>Example Retail Co.</span><span class="k">42 users</span></div>
+        <div class="res" data-k="refund"><span class="pill s-solved">Article</span><span>How refunds work</span><span class="k">Help Centre</span></div>
+      </div>
+    </div>
+    <div class="tbl rv"><table>
+      <tr><th>Type this</th><th>To find</th></tr>
+      <tr><td><code>status&lt;solved</code></td><td>All unsolved tickets</td></tr>
+      <tr><td><code>assignee:me</code></td><td>Tickets assigned to you</td></tr>
+      <tr><td><code>requester:jane@example.com</code></td><td>Tickets from that customer</td></tr>
+      <tr><td><code>organization:"Acme"</code></td><td>Tickets from an organisation</td></tr>
+      <tr><td><code>tags:refund</code></td><td>Tickets with a tag</td></tr>
+      <tr><td><code>created&gt;2026-11-01</code></td><td>Created after a date</td></tr>
+      <tr><td><code>"exact phrase" -word</code></td><td>Exact match; minus excludes</td></tr>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="band" id="macros"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">06 · Macros</div><h2>One click, four steps</h2>
+  <p class="lede">A macro is a saved set of actions an agent applies by hand: it inserts a prepared reply and updates fields like status, group and tags. Press play to watch the correct sequence.</p></div>
+  <div class="macro rv">
+    <div class="steps" id="steps">
+      <div class="step"><div class="no">1</div><div><b>Identify</b> that the ticket matches a known, repeatable scenario</div></div>
+      <div class="step"><div class="no">2</div><div><b>Apply the macro</b> to insert predefined text and update ticket fields</div></div>
+      <div class="step"><div class="no">3</div><div><b>Personalise</b> inserted details such as names, order numbers and dates</div></div>
+      <div class="step"><div class="no">4</div><div><b>Review</b> the content to make sure it fits this issue before sending</div></div>
+    </div>
+    <div class="compose">
+      <div class="btnrow"><button class="btn primary" id="playMacro" type="button">▶ Play the sequence</button><span class="pill s-solved" id="macroName" style="align-self:center">Billing::Refund status</span></div>
+      <div class="reply" id="reply"><span style="color:var(--muted)">The reply box is empty. Press play.</span></div>
+      <div id="fields" style="font-size:.88rem;color:var(--muted)">Fields: Status Open · Group Billing · Tags refund</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:24px">
+    <div class="card rv"><h3>Manual, not automatic</h3><p>Agents apply macros. Nothing saves until the agent submits, so it can still be edited or undone.</p></div>
+    <div class="card rv"><h3>Personal or shared</h3><p>Personal macros belong to one agent. Shared macros go to everyone or to chosen groups.</p></div>
+    <div class="card rv"><h3>Placeholders</h3><p><code>{{ticket.requester.first_name}}</code> and <code>{{ticket.id}}</code> fill in details. Use <code>::</code> in names to make categories.</p></div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="rules"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">07 · Business rules</div><h2>Triggers react. Automations wait.</h2>
+  <p class="lede">Both use conditions ("if") and actions ("then"). The difference is <i>when</i> they run.</p></div>
+  <div class="rules">
+    <div class="rule trig rv"><h3>Triggers: event-based</h3>
+      <div class="lane"><div class="ev">upd</div><div class="bolt">⚡ fired</div></div>
+      <p style="color:var(--muted)">Run instantly whenever a ticket is <b>created or updated</b>, checked in order every time.</p>
+      <ul class="clean"><li>Customer notifications ("we got your request")</li><li>Internal alerts to agents or groups</li><li>Apply <b>tags</b>, set priority, route to a group</li><li>Keep ticket records clean</li></ul></div>
+    <div class="rule rv"><h3>Automations: time-based</h3>
+      <div class="lane" style="display:grid;place-items:center"><div class="clock"></div></div>
+      <div class="ticks"><span>Runs about every hour</span><span>e.g. "pending &gt; 48 h"</span></div>
+      <ul class="clean"><li>Remind customers about Pending tickets</li><li>Escalate tickets open too long</li><li>Warn before SLA breaches</li><li>Close Solved tickets after a set number of days</li></ul></div>
+  </div>
+  <div class="tip rv" style="margin-top:18px"><b>Remember:</b><span>Triggers handle time badly because they only run on create or update. <b>Automations</b> run on a schedule. Both need a condition (often a tag) so they don't fire on the same ticket again and again.</span></div>
+  <div class="tbl rv cmp" style="margin-top:18px"><table>
+    <tr><th></th><th>Triggers</th><th>Automations</th><th>Macros</th></tr>
+    <tr><td>Runs</td><td>Automatically</td><td>Automatically</td><td>Manually, by an agent</td></tr>
+    <tr><td>When</td><td>On ticket create or update</td><td>On a schedule (about hourly)</td><td>When clicked</td></tr>
+    <tr><td>Based on</td><td>Events and properties</td><td>Time elapsed and properties</td><td>Agent judgement</td></tr>
+    <tr><td>Typical use</td><td>Notify, route, tag</td><td>Remind, escalate, close</td><td>Standard replies</td></tr>
+  </table></div>
+</div></section>
+
+<!-- 8 -->
+<section class="band" id="sla"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">08 · Service level agreements</div><h2>Promises with a stopwatch</h2>
+  <p class="lede">SLA policies set time targets for key support milestones so teams can measure whether <b>customer support</b> is delivered within expected limits. Watch the badges count down and turn red on breach.</p></div>
+  <div class="grid g2">
+    <div class="sla-live rv" id="slaLive"></div>
+    <div class="card rv"><h3>How policies work</h3><ul class="clean">
+      <li>Conditions pick which tickets a policy covers (priority, organisation, channel)</li>
+      <li>Targets are set per metric, usually per priority</li>
+      <li>Measured in business hours or calendar hours</li>
+      <li>Policies are ordered, and a ticket gets the <b>first</b> match</li>
+      <li>Badges in views show time left; red means breached</li>
+      <li>Performance is reported in Explore</li></ul></div>
+  </div>
+  <div class="metrics rv" style="margin-top:26px">
+    <div class="metric"><b>First reply time</b><span>Creation to first public agent reply</span></div>
+    <div class="metric"><b>Next reply time</b><span>Customer update to next public reply</span></div>
+    <div class="metric"><b>Periodic update</b><span>Time between public agent comments</span></div>
+    <div class="metric"><b>Pausable update</b><span>As above, paused while Pending</span></div>
+    <div class="metric"><b>Requester wait time</b><span>Time in New, Open and On-hold</span></div>
+    <div class="metric"><b>Agent work time</b><span>Time in New and Open</span></div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="routing"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">09 · Views &amp; routing</div><h2>Getting the right ticket to the right person</h2></div>
+  <div class="grid g3">
+    <div class="card rv"><h3>Views</h3><p>Saved filtered lists: "Your unsolved", "Unassigned", "Pending", "Recently solved". Built from conditions, with chosen columns and sort order.</p></div>
+    <div class="card rv"><h3>Trigger routing</h3><p>Triggers assign groups from the form, tags, channel or keywords.</p></div>
+    <div class="card rv"><h3>Omnichannel routing</h3><p>Pushes tickets, chats and calls to available agents by status, capacity and priority.</p></div>
+    <div class="card rv"><h3>Skills-based</h3><p>Matches tickets to agents with the right language or product skills.</p></div>
+    <div class="card rv"><h3>Intelligent triage</h3><p>AI reads intent, language and sentiment to route and prioritise.</p></div>
+    <div class="card rv"><h3>Collaboration</h3><p>@mentions in notes, followers, side conversations and ticket sharing across accounts.</p></div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="band" id="helpcentre"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">10 · Help Centre</div><h2>Let customers help themselves</h2>
+  <p class="lede">The knowledge base and customer portal. <b>Deflection</b> tools give customers knowledge content so they can resolve issues on their own, before a ticket is ever created.</p></div>
+  <div class="grid g2">
+    <div class="tree rv" aria-label="Help Centre structure">
+      <div class="node l1"><span class="ic">▤</span><b>Category</b>&nbsp;· Billing</div>
+      <div class="node l2"><span class="ic">▥</span><b>Section</b>&nbsp;· Refunds</div>
+      <div class="node l3"><span class="ic">¶</span>Article · How refunds work</div>
+      <div class="node l3"><span class="ic">¶</span>Article · Refund timeframes by bank</div>
+      <div class="node l2"><span class="ic">▥</span><b>Section</b>&nbsp;· Invoices</div>
+      <div class="node l3"><span class="ic">¶</span>Article · Download an invoice</div>
+      <p style="color:var(--muted);font-size:.9rem;margin-top:6px">Consistent naming <b>conventions</b> across categories and sections keep navigation intuitive.</p>
+    </div>
+    <div class="rv" style="display:grid;gap:14px;align-content:start">
+      <h3>How deflection narrows the funnel</h3>
+      <div class="funnel">
+        <div class="fun" style="background:var(--kelp-2);width:100%">Customer has a question <small>every visitor</small></div>
+        <div class="fun" style="background:var(--mint);width:84%">Searches or sees suggested articles <small>self-service</small></div>
+        <div class="fun" style="background:#7C8C8E;width:66%">AI agent answers from the knowledge base <small>automated</small></div>
+        <div class="fun" style="background:var(--coral);width:48%">Ticket for a human <small>only what's left</small></div>
+      </div>
+      <ul class="clean"><li>Write titles in customers' words</li><li>Use labels and user segments</li><li>Give every article an owner and review date</li><li>Knowledge Capture lets agents flag or create articles from tickets</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section class="band" id="channels"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">11 · Channels</div><h2>Every door leads to a ticket</h2></div>
+  <div class="grid g3">
+    <div class="card ch rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><div><h3>Email</h3><p>Support addresses forward in; replies thread on the ticket.</p></div></div>
+    <div class="card ch rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><h3>Messaging</h3><p>Web Widget, mobile SDKs, WhatsApp, Messenger, Instagram and more.</p></div></div>
+    <div class="card ch rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></div><div><h3>Voice</h3><p>Calls, IVR, recordings and voicemail, all logged as tickets.</p></div></div>
+    <div class="card ch rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div><h3>Web form</h3><p>Help Centre request forms with structured fields.</p></div></div>
+    <div class="card ch rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8 11 8-4M8 13l8 4"/></svg></div><div><h3>Social</h3><p>Posts and DMs from social networks turned into tickets.</p></div></div>
+    <div class="card ch rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg></div><div><h3>API &amp; apps</h3><p>Tickets created by other systems; Slack and Teams for employee service.</p></div></div>
+  </div>
+</div></section>
+
+<!-- 12 -->
+<section class="band ai" id="ai"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">12 · Zendesk AI</div><h2 style="color:#fff">AI agents up front, Copilot beside you</h2>
+  <p class="lede">AI sits on top of your existing triggers, macros and SLAs and extends them. At Relate 2026 Zendesk launched its "Autonomous Service Workforce", with AI agents billed per resolution.</p></div>
+  <div class="grid g2">
+    <div class="chat rv" id="chat" aria-label="Example AI agent conversation"></div>
+    <div class="grid" style="gap:14px">
+      <div class="card rv"><h3>AI agents</h3><p>Resolve requests on their own across messaging, email and voice, using the knowledge base and connected systems. Now available to all customers.</p></div>
+      <div class="card rv"><h3>Copilot</h3><p>Suggested replies, summaries, next steps and writing tools inside the ticket, plus live guidance on calls.</p></div>
+      <div class="card rv"><h3>Agent Builder, Action Flows, MCP</h3><p>No-code agent design, cross-system workflows, and Model Context Protocol connections to outside tools.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 13 -->
+<section class="band" id="reporting"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">13 · Reporting &amp; quality</div><h2>Measure what matters</h2>
+  <p class="lede"><b>Explore</b> has prebuilt dashboards and custom reports. <b>Real-time monitoring</b> shows live queues. Quality Assurance and Workforce Management are available as add-ons.</p></div>
+  <div class="metrics rv">
+    <div class="metric"><b>Ticket volume</b><span>Created vs solved, to spot backlog</span></div>
+    <div class="metric"><b>First reply time</b><span>Closely tied to satisfaction</span></div>
+    <div class="metric"><b>Full resolution time</b><span>End to end</span></div>
+    <div class="metric"><b>One-touch resolution</b><span>Solved in a single reply</span></div>
+    <div class="metric"><b>Reopens</b><span>A sign of incomplete fixes</span></div>
+    <div class="metric"><b>SLA achievement</b><span>Targets met vs breached</span></div>
+    <div class="metric"><b>CSAT</b><span>Good or bad rating after solve</span></div>
+    <div class="metric"><b>Automated resolutions</b><span>Solved by self-service and AI</span></div>
+  </div>
+</div></section>
+
+<!-- 14 -->
+<section class="band" id="admin"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">14 · Administration</div><h2>Roles and the Admin Center</h2>
+  <p class="lede">Admin Center holds account, people, channels, objects and rules, apps and security settings.</p></div>
+  <div class="grid g2">
+    <div class="tbl rv"><table>
+      <tr><th>Role</th><th>Can do</th></tr>
+      <tr><td>Account owner</td><td>Everything, including billing</td></tr>
+      <tr><td>Admin</td><td>Full configuration</td></tr>
+      <tr><td>Agent</td><td>Work tickets within their groups</td></tr>
+      <tr><td>Light agent</td><td>View tickets and add internal notes, but no public replies</td></tr>
+      <tr><td>Custom role</td><td>Tailored permissions (Professional and above)</td></tr>
+      <tr><td>End user</td><td>Submit and view their own requests</td></tr>
+    </table></div>
+    <div class="card rv"><h3>Also in Admin Center</h3><ul class="clean">
+      <li><b>Schedules &amp; holidays</b> for business-hour SLAs</li>
+      <li><b>Custom objects</b> to link orders or assets to tickets</li>
+      <li><b>Security:</b> SSO, two-factor, IP limits, redaction, audit log</li>
+      <li><b>Sandbox</b> to test changes safely (higher plans)</li>
+      <li><b>Marketplace</b> apps and REST APIs and webhooks</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 15 -->
+<section class="band" id="pricing"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">15 · Plans (late 2026)</div><h2>What it costs</h2>
+  <p class="lede">Per agent, per month, billed annually in USD. There's no free plan, only a trial. Prices change often, so check zendesk.com/pricing.</p></div>
+  <div class="plans">
+    <div class="plan rv"><span class="eyebrow">Support Team</span><div class="price">$19<small> /agent/mo</small></div><p>Email ticketing for small teams.</p></div>
+    <div class="plan rv"><span class="eyebrow">Suite Team</span><div class="price">$55<small> /agent/mo</small></div><p>Omnichannel: messaging, voice, social, Help Centre, AI agents.</p></div>
+    <div class="plan feat rv"><span class="eyebrow">Suite Professional</span><div class="price">$115<small> /agent/mo</small></div><p>SLAs, custom roles, skills routing, deeper reporting.</p></div>
+    <div class="plan rv"><span class="eyebrow">Suite Enterprise</span><div class="price">Sales<small> quote</small></div><p>Sandboxes, advanced security, heavy customisation.</p></div>
+  </div>
+  <p class="rv" style="margin-top:16px;color:var(--muted)">Add-ons: Copilot (about $50/agent/mo), AI agents billed per automated resolution, Quality Assurance, Workforce Management, and voice usage. Employee Service is priced separately, from about $29/agent/mo.</p>
+</div></section>
+
+<!-- 16 -->
+<section class="band" id="best"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">16 · Best practice</div><h2>Habits of a well-run Zendesk</h2></div>
+  <div class="grid g3">
+    <div class="card rv"><h3>Tickets</h3><p>Read the history first, set the right status, hand over with internal notes.</p></div>
+    <div class="card rv"><h3>Macros</h3><p>Short and categorised. Always personalise and review, and retire unused ones.</p></div>
+    <div class="card rv"><h3>Triggers</h3><p>Name clearly, order deliberately, and add conditions that stop repeats.</p></div>
+    <div class="card rv"><h3>Automations</h3><p>Tag so each acts once. Don't flood customers with reminders.</p></div>
+    <div class="card rv"><h3>SLAs</h3><p>Set targets from real capacity, use business hours, and alert before breach.</p></div>
+    <div class="card rv"><h3>AI</h3><p>Start from a strong knowledge base, review answers, and hand off smoothly to humans.</p></div>
+  </div>
+</div></section>
+
+<!-- 17 -->
+<section class="band" id="revise"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">17 · Revise</div><h2>Test yourself</h2>
+  <p class="lede">Tap a card to flip it. These come from the quiz questions you've been working through.</p></div>
+  <div class="score"><span id="scoreTxt">0 of 0 flipped</span><button class="btn" id="resetCards" type="button">Reset cards</button></div>
+  <div class="cards" id="cards"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Sources</b></p>
+  <ul>
+    <li><a href="https://www.zendesk.com/in/newsroom/articles/relate-2026/" target="_blank" rel="noopener">Zendesk: Relate 2026, the Autonomous Service Workforce</a></li>
+    <li><a href="https://support.zendesk.com/hc/en-us/articles/10831960298522-What-s-new-in-Zendesk-June-2026" target="_blank" rel="noopener">Zendesk Help Center: What's new, June 2026</a></li>
+    <li><a href="https://www.zendesk.com/newsroom/press-releases/zendesk-appoints-craig-flower-as-chief-operating-officer" target="_blank" rel="noopener">Zendesk newsroom: COO appointment</a></li>
+    <li><a href="https://thenextweb.com/news/zendesk-tifenn-dano-kwan-cmo-ai-service" target="_blank" rel="noopener">The Next Web: ownership and Forethought acquisition</a></li>
+    <li><a href="https://www.eesel.ai/blog/zendesk-pricing-and-plans" target="_blank" rel="noopener">eesel AI: Zendesk plans and pricing 2026</a></li>
+    <li><a href="https://www.voiceflow.com/blog/zendesk-pricing" target="_blank" rel="noopener">Voiceflow: Zendesk pricing 2026</a></li>
+  </ul>
+  <p style="margin-top:14px">An independent study guide, not affiliated with Zendesk. Interface pictures are illustrations, not screenshots.</p>
+</div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Reveal: elements start visible; we only add a slight lift to those below the fold */
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{threshold:.12});
+if(!reduce) document.querySelectorAll('.rv').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight){el.classList.add('pre');io.observe(el)}});
+
+/* Nav progress + active link */
+const links=[...document.querySelectorAll('#navlinks a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function onScroll(){const h=document.documentElement;document.getElementById('prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  let i=secs.findLastIndex(s=>s.getBoundingClientRect().top<140);links.forEach((a,j)=>a.classList.toggle('on',j===i));}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* Hero status cycling */
+const cyc=[['New','s-new'],['Open','s-open'],['Pending','s-pending'],['Open','s-open'],['Solved','s-solved'],['Closed','s-closed']];
+document.querySelectorAll('[data-cycle]').forEach((p,k)=>{let i=[0,1,2,4][k];if(reduce)return;setInterval(()=>{i=(i+1)%cyc.length;p.textContent=cyc[i][0];p.className='pill '+cyc[i][1]},2600+k*450)});
+
+/* Lifecycle */
+const stages=[
+ ['New','s-new','Just arrived, not yet assigned.','Triggers fire straight away: an acknowledgement email goes out, tags are added and the ticket is routed. It moves on once an agent is assigned or the status changes.'],
+ ['Open','s-open','Assigned and being worked.','The next move is the support team\'s. Open tickets fill most "unsolved" views.'],
+ ['Pending','s-pending','Waiting on the requester.','The agent needs information from the customer. A customer reply sets it back to Open. Automations can send reminders or auto-solve after a set time.'],
+ ['On-hold','s-hold','Waiting on a third party.','A vendor or another internal team has the next move, not the customer. Admins enable this status, and the requester sees it as Open.'],
+ ['Solved','s-solved','Issue resolved.','The agent believes it\'s fixed and a CSAT survey may go out. The requester can reopen the ticket by replying.'],
+ ['Closed','s-closed','Locked for good.','An automation closes Solved tickets after a set time (4 days by default, up to 28). Closed tickets can\'t be edited. A new reply creates a follow-up ticket.']];
+const track=document.getElementById('track'),det=document.getElementById('stageDetail');let cur=0,auto=true;
+stages.forEach((s,i)=>{const b=document.createElement('button');b.className='stage';b.type='button';b.setAttribute('role','tab');b.innerHTML=`<div class="dot">${i+1}</div><span>${s[0]}</span>`;b.onclick=()=>{auto=false;show(i)};track.appendChild(b)});
+function show(i){cur=i;[...track.children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i);b.setAttribute('aria-selected',j===i)});
+  const s=stages[i];det.innerHTML=`<div class="fade-in"><span class="pill ${s[1]}">${s[0]}</span><div class="big" style="margin-top:8px">${s[2]}</div></div><p class="fade-in">${s[3]}</p>`;}
+show(0);if(!reduce)setInterval(()=>{if(auto)show((cur+1)%stages.length)},3800);
+
+/* Search typing demo */
+const queries=['maya','refund','example'];let qi=0;const typed=document.getElementById('typed'),res=[...document.querySelectorAll('.res')];
+function filter(q){res.forEach(r=>r.classList.toggle('hide',q&&r.dataset.k!==q))}
+async function typeLoop(){if(reduce){typed.textContent='refund';filter('refund');return}
+  while(true){const q=queries[qi++%queries.length];for(let c=1;c<=q.length;c++){typed.textContent=q.slice(0,c);await new Promise(r=>setTimeout(r,140))}
+  filter(q);await new Promise(r=>setTimeout(r,2400));typed.textContent='';filter('');await new Promise(r=>setTimeout(r,600))}}
+typeLoop();
+
+/* Macro demo */
+const stepEls=[...document.querySelectorAll('.step')],reply=document.getElementById('reply'),fields=document.getElementById('fields');let playing=false;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+document.getElementById('playMacro').onclick=async()=>{if(playing)return;playing=true;
+  const mark=i=>stepEls.forEach((s,j)=>s.classList.toggle('on',j===i));
+  mark(0);reply.innerHTML='<span style="color:var(--muted)">Ticket #48213: "Refund not received". This is a known refund-status question.</span>';await wait(1600);
+  mark(1);reply.innerHTML='Hi <span class="ph">{{first_name}}</span>,\n\nThanks for your patience. Your refund for order <span class="ph">[order no.]</span> was issued on <span class="ph">[date]</span> and usually takes 5–10 business days to reach your account.\n\nKind regards,\n<span class="ph">{{agent}}</span>';
+  fields.innerHTML='Fields: Status <b>Pending</b> · Group <b>Billing</b> · Tags <b>refund, macro_refund_status</b>';await wait(2200);
+  mark(2);reply.innerHTML='Hi <span class="filled">Maya</span>,\n\nThanks for your patience. Your refund for order <span class="filled">#A-2291</span> was issued on <span class="filled">28 November</span> and usually takes 5–10 business days to reach your account.\n\nKind regards,\n<span class="filled">Priya</span>';await wait(2200);
+  mark(3);reply.insertAdjacentHTML('beforeend','\n\n<span class="pill s-solved" style="background:var(--mint)">✓ Checked against the issue. Ready to send</span>');await wait(1500);playing=false;};
+
+/* SLA countdown */
+const slas=[['First reply','Urgent',62],['Next reply','High',38],['Requester wait','Normal',14],['First reply','Low',4]];
+const live=document.getElementById('slaLive');
+slas.forEach(s=>{const d=document.createElement('div');d.className='slarow';d.innerHTML=`<div><b style="font-size:.92rem">${s[0]}</b><div style="font-size:.78rem;color:var(--muted)">${s[1]} priority</div></div><div class="bar"><i></i></div><div class="badge"></div>`;d.t=s[2];d.max=s[2]+10;live.appendChild(d)});
+function tickSla(){[...live.children].forEach(d=>{const b=d.querySelector('.badge'),i=d.querySelector('.bar i');
+  if(d.t<=-20)d.t=d.max-10;const t=d.t;const pct=Math.max(0,t/d.max*100);i.style.width=(t>0?pct:100)+'%';
+  i.style.background=t<=0?'var(--coral)':t<12?'var(--amber)':'var(--mint)';
+  b.className='badge'+(t<=0?' breach':t<12?' warn':'');b.textContent=t<=0?`-${-t}m`:`${t}m left`;if(!reduce)d.t-=1;})}
+tickSla();if(!reduce)setInterval(tickSla,900);
+
+/* AI chat */
+const chat=[['c','Hi, I was charged twice for my subscription this month.'],['sys','AI agent · checking billing system'],['a','Sorry about that, Maya. I can see two charges of $29 on 2 December. I\'ve refunded the duplicate. It should reach your card in 5–10 business days.'],['c','Great, thank you!'],['sys','Resolved automatically · ticket logged for reporting']];
+const chatEl=document.getElementById('chat');
+function runChat(){chatEl.innerHTML='';chat.forEach((m,i)=>{const b=document.createElement('div');b.className='bub '+m[0];b.textContent=m[1];b.style.animationDelay=(reduce?0:i*0.9)+'s';chatEl.appendChild(b)})}
+runChat();if(!reduce)setInterval(runChat,9000);
+
+/* Flashcards */
+const qs=[
+ ['SLA policies define time targets for key milestones so teams can measure whether ___ is delivered within expected limits.','customer support'],
+ ['True or false: side conversations are separate emails not linked to the original ticket.','False. They\'re linked to the parent ticket'],
+ ['Global search is used when an agent has general or partial ___.','information'],
+ ['True or false: deflection tools give customers knowledge content to resolve issues independently.','True'],
+ ['Consistent naming ___ across categories and sections keeps Help Centre navigation intuitive.','conventions'],
+ ['Searching a name or email opens the user record, showing identity details and ticket ___.','history'],
+ ['Triggers run only on create or update, whereas ___ run on a schedule.','automations'],
+ ['Triggers send notifications and internal alerts, apply ___ and keep records clean.','tags'],
+ ['Macro order: Identify → ? → ? → ?','Apply → Personalise → Review'],
+ ['Pending means waiting on ___; On-hold means waiting on ___.','the requester; a third party'],
+ ['True or false: internal notes are visible to the customer.','False. Agents only'],
+ ['What happens when a customer replies to a Closed ticket?','A follow-up ticket is created']];
+const cardsEl=document.getElementById('cards'),scoreTxt=document.getElementById('scoreTxt');
+function upd(){const n=cardsEl.querySelectorAll('.flip.on').length;scoreTxt.textContent=`${n} of ${qs.length} flipped`}
+qs.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.className='flip';b.setAttribute('aria-label','Flashcard '+(i+1)+'. Tap to flip');
+  b.innerHTML=`<div class="in"><div class="face"><small>Question ${i+1}</small><div class="q">${q[0]}</div><small style="text-transform:none;letter-spacing:0">Tap to reveal</small></div><div class="face back"><small>Answer</small><div class="a">${q[1]}</div><small style="text-transform:none;letter-spacing:0">Tap to flip back</small></div></div>`;
+  b.onclick=()=>{b.classList.toggle('on');upd()};cardsEl.appendChild(b)});
+document.getElementById('resetCards').onclick=()=>{cardsEl.querySelectorAll('.flip').forEach(b=>b.classList.remove('on'));upd()};upd();
+</script>
+
+</body></html>
