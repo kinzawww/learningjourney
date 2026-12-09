@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinza Kanwal | Learning Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F4F7F6; --surface:#fff; --fg:#10292D; --muted:#4F6A6C; --line:#D3E2DE;
+  --kelp:#0E3B43; --mint:#2E9E78; --mint-soft:#D6F1E6; --lock:#8AA09C;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0B1A1C; --surface:#11262A; --fg:#E3F1EE; --muted:#9BB7B3; --line:#244247;
+  --kelp:#061316; --mint:#5BD3A6; --mint-soft:#143D33; --lock:#5E7773; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:radial-gradient(900px 400px at 90% -20%,#15525B,transparent 60%),var(--kelp);color:#EAF6F2;padding:64px 0 56px}
+.tag{font-family:var(--mono);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:#7FE0B9;font-weight:600}
+h1{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.05;letter-spacing:-.03em;margin:14px 0 16px;font-weight:800}
+h1 em{font-style:normal;color:#7FE0B9}
+header p{color:#A9CBC4;max-width:52ch;margin:0;font-size:1.12rem}
+main{padding:48px 0 64px}
+h2{font-family:var(--display);font-size:1.6rem;margin:0 0 18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.lvl{display:grid;gap:10px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;transition:transform .25s,border-color .25s,box-shadow .25s}
+a.lvl:hover,a.lvl:focus-visible{transform:translateY(-4px);border-color:var(--mint);box-shadow:0 14px 30px -18px rgba(14,59,67,.5);outline:none}
+.n{font-family:var(--mono);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mint)}
+.lvl h3{font-family:var(--display);font-size:1.45rem;margin:0}
+.lvl p{margin:0;color:var(--muted);font-size:.97rem}
+.go{font-weight:600;color:var(--mint);margin-top:4px}
+.soon{opacity:.72;border-style:dashed}
+.soon .n,.soon .go{color:var(--lock)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.92rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="tag">Kinza Kanwal</div>
+  <h1>Level up, <em>one topic</em> at a time</h1>
+  <p>A public learning journey. Each topic becomes an interactive guide I can come back to. Pick a level to open it.</p>
+</div></header>
+
+<main><div class="wrap">
+  <h2>Levels</h2>
+  <div class="grid">
+
+    <!-- LEVEL 1: live -->
+    <a class="lvl" href="level-01-zendesk/">
+      <span class="n">Level 1</span>
+      <h3>Zendesk</h3>
+      <p>Tickets, macros, triggers, SLAs, the Help Centre and AI, with animations and flip-card revision.</p>
+      <span class="go">Open the guide &rarr;</span>
+    </a>
+
+    <!-- LEVEL 2: coming soon. When ready, change <div> to <a href="level-02-wireshark/"> and remove the "soon" class -->
+    <div class="lvl soon">
+      <span class="n">Level 2</span>
+      <h3>Wireshark</h3>
+      <p>Packet capture and network analysis basics.</p>
+      <span class="go">Coming soon</span>
+    </div>
+
+    <!-- LEVEL 3: coming soon -->
+    <div class="lvl soon">
+      <span class="n">Level 3</span>
+      <h3>Malware Guide</h3>
+      <p>How malware works and how defenders spot it.</p>
+      <span class="go">Coming soon</span>
+    </div>
+
+  </div>
+</div></main>
+
+<footer><div class="wrap">Kinza Kanwal &middot; Notes written for learning. <a href="https://github.com/kinzawww" style="color:var(--mint)">GitHub</a></div></footer>
+</body>
+</html>
