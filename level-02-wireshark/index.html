@@ -1,0 +1,741 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wireshark Field Guide</title>
+<meta name="claude:search" content="An interactive study guide to Wireshark, the network packet analyser. Readers use a working mock Wireshark window with a live display filter, watch packets get wrapped in layers, step through the TCP handshake, and learn filters, ports, statistics, safe use and shortcuts, then revise with flip cards. Navy and sky-blue design.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: long-scroll field guide; navy hero with a live packet stream, then light bands with one working Wireshark window as the centrepiece */
+:root{
+  --bg:#F3F7FA; --surface:#FFFFFF; --surface-2:#E8F0F6; --fg:#0E2233; --muted:#506A7F; --line:#D2DFE9;
+  --navy:#0B2B45; --navy-2:#13466B; --accent:#1F8BD1; --accent-soft:#D9EDFA; --good:#2E9E78; --good-soft:#D6F1E6;
+  --coral:#E8613F; --amber:#B97F0C; --amber-soft:#FFF3D6; --note-line:#EBCB72; --violet:#6A55C8; --violet-soft:#ECE8FB;
+  --hero-fg:#EAF4FB; --hero-muted:#A8C4D8; --hero-accent:#7CCBF7;
+  --p-tcp:#E7E6FF; --p-udp:#DAEEFF; --p-http:#E4FFC7; --p-arp:#FAF0D7; --p-err:#14181C; --p-err-fg:#FF7B7B; --sel:#B7DCF6;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#08141E; --surface:#0F2231; --surface-2:#143045; --fg:#E4F0F8; --muted:#96B3C7; --line:#22445B;
+  --navy:#050E16; --navy-2:#0C2A3F; --accent:#5CC0F5; --accent-soft:#12384F; --good:#5BD3A6; --good-soft:#143D33;
+  --coral:#FF8A69; --amber:#F0B640; --amber-soft:#382A0E; --note-line:#7A6524; --violet:#A797F2; --violet-soft:#25204A;
+  --p-tcp:#2B2850; --p-udp:#17384F; --p-http:#24401F; --p-arp:#4A4126; --p-err:#000; --p-err-fg:#FF7B7B; --sel:#1F5F8B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08141E; --surface:#0F2231; --surface-2:#143045; --fg:#E4F0F8; --muted:#96B3C7; --line:#22445B;
+  --navy:#050E16; --navy-2:#0C2A3F; --accent:#5CC0F5; --accent-soft:#12384F; --good:#5BD3A6; --good-soft:#143D33;
+  --coral:#FF8A69; --amber:#F0B640; --amber-soft:#382A0E; --note-line:#7A6524; --violet:#A797F2; --violet-soft:#25204A;
+  --p-tcp:#2B2850; --p-udp:#17384F; --p-http:#24401F; --p-arp:#4A4126; --p-err:#000; --p-err-fg:#FF7B7B; --sel:#1F5F8B; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:1px 6px;border-radius:5px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+section.band{padding-block:clamp(52px,8vw,96px);border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:14px;margin-bottom:34px}
+.sec-head .lede{color:var(--muted);font-size:1.1rem;max-width:64ch}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.grid>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{margin-bottom:8px}
+.card p{color:var(--muted);font-size:.97rem}
+.tip{background:var(--amber-soft);border:1px solid var(--note-line);border-radius:var(--r);padding:16px 18px;font-size:.97rem;display:flex;gap:12px;align-items:flex-start}
+.tip b{white-space:nowrap}
+.warn{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--surface))}
+ul.clean{margin:0;padding-left:1.15em;display:grid;gap:8px}
+ul.clean li::marker{color:var(--accent)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.btn{font:inherit;font-weight:600;font-size:.9rem;border-radius:10px;padding:9px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,.chip:focus-visible,.try:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rv{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.pre{transform:translateY(18px)}
+
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.byline{background:var(--navy);color:#EAF4FB;text-align:center;font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 16px;font-weight:600}
+.byline a{color:var(--hero-accent);text-decoration:none;margin-right:14px}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.toc a{flex:none;font-size:.84rem;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:99px;border:1px solid transparent}
+nav.toc a:hover,nav.toc a.on{color:var(--fg);border-color:var(--line);background:var(--surface)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0}
+
+/* hero */
+.hero{background:radial-gradient(1100px 480px at 90% -10%,var(--navy-2),transparent 60%),var(--navy);color:var(--hero-fg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:60px;overflow:hidden}
+.hero .eyebrow{color:var(--hero-accent)}
+.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:800;letter-spacing:-.035em;margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--hero-accent)}
+.hero .lede{color:var(--hero-muted);font-size:1.15rem;margin-top:20px;max-width:46ch}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:32px}
+.hero-stats div{display:grid}
+.hero-stats b{font-family:var(--display);font-size:1.6rem;color:#fff}
+.hero-stats span{font-size:.84rem;color:var(--hero-muted)}
+.stream{background:#06121C;border:1px solid #1d3b52;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.stream-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#0c1f2e;color:#9ec2d8;font-family:var(--mono);font-size:.72rem}
+.stream-bar i{width:9px;height:9px;border-radius:50%;background:#ffffff30;display:block}
+.stream-bar .live{margin-left:auto;color:#ff7b7b;display:flex;align-items:center;gap:6px}
+.stream-bar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff5252;animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+.stream-view{height:300px;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.stream-track{animation:scrollup 22s linear infinite}
+@keyframes scrollup{to{transform:translateY(-50%)}}
+.srow{display:grid;grid-template-columns:44px 64px 1fr 44px;gap:10px;padding:5px 14px;font-family:var(--mono);font-size:.72rem;white-space:nowrap;overflow:hidden;color:#dbe9f3}
+.srow span{overflow:hidden;text-overflow:ellipsis}
+.srow.arp{background:#3a3418}.srow.udp{background:#142f45}.srow.tcp{background:#232044}.srow.http{background:#1d3818}.srow.err{background:#000;color:#ff7b7b}
+
+/* window */
+.win{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(11,43,69,.55)}
+.win-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--navy);color:#D9ECF8;font-family:var(--mono);font-size:.74rem}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:#ffffff33;display:block}
+.fbar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);flex-wrap:wrap}
+.fbar label{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+#flt{flex:1;min-width:180px;font:inherit;font-family:var(--mono);font-size:.9rem;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
+#flt.ok{border-color:var(--good)} #flt.bad{border-color:var(--coral)}
+#flt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fstat{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.chip{font-family:var(--mono);font-size:.74rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:4px 10px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+.plist{max-height:300px;overflow:auto;border-bottom:1px solid var(--line)}
+.plist table{font-family:var(--mono);font-size:.76rem;min-width:760px}
+.plist th{position:sticky;top:0;padding:7px 10px}
+.plist td{padding:5px 10px;border-bottom:0;font-weight:400;white-space:nowrap}
+.plist tr{cursor:pointer}
+.plist tr.r-tcp{background:var(--p-tcp)}.plist tr.r-udp{background:var(--p-udp)}.plist tr.r-http{background:var(--p-http)}.plist tr.r-arp{background:var(--p-arp)}.plist tr.r-err{background:var(--p-err);color:var(--p-err-fg)}
+.plist tr.sel td{background:var(--sel);color:var(--fg)}
+.plist tr.hidden{display:none}
+.plist tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lower{display:grid;grid-template-columns:1.15fr 1fr;min-height:250px}
+.lower>*{min-width:0}
+.pane{padding:12px 14px;font-family:var(--mono);font-size:.76rem;overflow:auto;max-height:330px}
+.pane+.pane{border-left:1px solid var(--line);background:var(--surface-2)}
+.pane h4{margin:0 0 8px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pane details{margin:2px 0}
+.pane summary{cursor:pointer;padding:2px 0}
+.pane .kid{padding:1px 0 1px 22px;color:var(--muted)}
+.hex{white-space:pre;line-height:1.5}
+.hex .off{color:var(--muted)}.dim{color:var(--muted);font-family:var(--body);font-size:.9rem}
+.legend4{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:22px}
+.legend4 div{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:.94rem}
+.legend4 b.n{width:26px;height:26px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:.76rem}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;font-family:var(--mono);font-size:.74rem}
+.sw{padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+.sw.tcp{background:var(--p-tcp)}.sw.udp{background:var(--p-udp)}.sw.http{background:var(--p-http)}.sw.arp{background:var(--p-arp)}.sw.err{background:var(--p-err);color:var(--p-err-fg)}
+
+/* capture steps */
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.step .no{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.25rem;background:var(--accent-soft);color:var(--accent)}
+.step p{color:var(--muted);font-size:.96rem}
+
+/* layers */
+.lay-wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:center}
+.lay{--c:var(--accent);border:2px solid transparent;border-radius:12px;padding:0;position:relative;transition:padding .6s ease,border-color .6s,background .6s}
+.lay>.tg{position:absolute;top:8px;left:14px;font-family:var(--mono);font-size:.72rem;font-weight:600;opacity:0;transition:opacity .5s;color:var(--c)}
+.lay.on{padding:34px 14px 14px;border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.lay.on>.tg{opacity:1}
+.L1{--c:var(--good)}.L2{--c:var(--accent)}.L3{--c:var(--violet)}.L4{--c:var(--amber)}
+.lay code{display:block;background:var(--surface);border:1px solid var(--line);padding:10px 12px;font-size:.85rem;white-space:pre-wrap}
+.lay-txt{min-height:120px}
+.lay-txt b{font-family:var(--display);font-size:1.4rem;display:block;margin-bottom:6px}
+
+/* handshake */
+.hs{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:10px;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.host{display:grid;align-content:center;justify-items:center;text-align:center;gap:4px;font-weight:700;background:var(--surface-2);border-radius:12px;padding:10px}
+.host small{font-family:var(--mono);font-weight:400;color:var(--muted);font-size:.68rem}
+.lanes{display:grid;gap:18px;padding:6px 0}
+.arr{display:flex;align-items:center;gap:0;opacity:.18;color:var(--accent);transition:opacity .4s;position:relative;padding-top:20px}
+.arr .lb{position:absolute;top:0;left:0;right:0;text-align:center;font-family:var(--mono);font-size:.74rem;font-weight:600;color:var(--fg)}
+.arr .ln{height:3px;flex:1;background:currentColor;border-radius:2px;transform:scaleX(0);transition:transform .7s ease}
+.arr.right .ln{transform-origin:left}.arr.left .ln{transform-origin:right}
+.arr.right::after{content:"\25B6"}.arr.left::before{content:"\25C0"}
+.arr.on{opacity:1}.arr.on .ln{transform:scaleX(1)}
+.arr.s2{color:var(--violet)}.arr.s3{color:var(--good)}
+.hs-note{margin-top:14px;min-height:84px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.hs-note b{font-family:var(--display);font-size:1.15rem}
+.hs-note p{color:var(--muted)}
+
+/* flashcards */
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.flip{perspective:1000px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:200px}
+.flip .in{position:relative;width:100%;height:100%;min-height:200px;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:20px;display:grid;align-content:space-between;gap:12px;border:1px solid var(--line);background:var(--surface)}
+.face.back{transform:rotateY(180deg);background:var(--navy-2);color:#fff;border-color:var(--navy-2)}
+.face .q{font-size:.98rem}
+.face .a{font-family:var(--display);font-size:1.3rem;font-weight:800;color:var(--hero-accent);line-height:1.2}
+.face small{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.face.back small{color:#A8C4D8}
+.flip:focus-visible .face{outline:2px solid var(--accent);outline-offset:3px}
+.score{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;color:var(--muted)}
+
+footer{padding-block:46px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+footer ul{padding-left:1.1em;display:grid;gap:4px}
+.try{font:inherit;font-family:var(--mono);font-size:.78rem;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+.try:hover{background:var(--accent-soft)}
+/* case files */
+.case-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ctab{font:inherit;font-weight:600;font-size:.88rem;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.ctab:hover{border-color:var(--accent)}
+.ctab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctab.done::after{content:" \2713"}
+.ctab:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);display:grid;gap:18px}
+.case .tagp{display:inline-block;font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:8px}
+.case h3{font-size:1.6rem}
+.case .story{color:var(--muted)}
+.mini{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.mini table{font-family:var(--mono);font-size:.76rem;min-width:620px}
+.mini th{background:transparent}
+.mini td{padding:6px 12px;border-bottom:0;font-weight:400;white-space:nowrap}
+.case .q{font-family:var(--display);font-size:1.25rem;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--surface))}
+.opt:disabled{cursor:default;opacity:1}
+.reveal{display:grid;gap:12px;border-top:1px dashed var(--line);padding-top:16px;animation:fadeIn .4s ease}
+.reveal h4{margin:0;font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.verdict{font-family:var(--display);font-size:1.2rem;font-weight:800}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--coral)}
+@keyframes fadeIn{from{opacity:.2;transform:translateY(6px)}}
+@media (max-width:860px){
+  .hero-grid,.lay-wrap,.lower{grid-template-columns:1fr}
+  .pane+.pane{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:520px){.hs{grid-template-columns:70px minmax(0,1fr) 70px;padding:14px 10px}.host{font-size:.8rem}.arr .lb{font-size:.62rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stream-track{transform:none}}
+</style>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Level 2 · Field guide · December 2026</div>
+      <h1>Wireshark, from <em>first packet</em> to full analysis</h1>
+      <p class="lede">See exactly what travels across a network. Learn to capture, filter and read packets, step through a TCP handshake, and know when to use it and when not to.</p>
+      <div class="hero-stats">
+        <div><b>Free</b><span>and open source</span></div>
+        <div><b>2006</b><span>renamed from Ethereal</span></div>
+        <div><b>3 panes</b><span>list, details, bytes</span></div>
+      </div>
+    </div>
+    <div class="stream" aria-label="Animated example of a live packet capture">
+      <div class="stream-bar"><i></i><i></i><i></i><span style="margin-left:8px">Capturing from Wi-Fi</span><span class="live">LIVE</span></div>
+      <div class="stream-view"><div class="stream-track" id="streamTrack"></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="byline"><!--BACK-->Kinza Kanwal · Level Up, One Topic at a Time</div>
+  <div class="wrap" id="navlinks">
+    <a href="#about">Overview</a><a href="#capture">First capture</a><a href="#window">The window</a><a href="#layers">Layers</a><a href="#filters">Filters</a><a href="#handshake">Handshake</a><a href="#protocols">Protocols</a><a href="#stats">Statistics</a><a href="#uses">Use cases</a><a href="#cases">Case files</a><a href="#safety">Stay legal</a><a href="#keys">Shortcuts</a><a href="#practice">Practice</a><a href="#revise">Revise</a>
+  </div>
+  <div class="progress" id="prog"></div>
+</nav>
+
+<main>
+<section class="band" id="about"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">01 · Overview</div><h2>What is Wireshark?</h2>
+  <p class="lede">A free, open-source <b>packet analyser</b>. It listens to a network connection, records the packets passing by, and shows them in a form people can read. Network engineers, IT support teams and security analysts use it every day.</p></div>
+  <div class="grid g3">
+    <div class="card rv"><h3>What is a packet?</h3><p>Data sent over a network is cut into small pieces called packets. Each carries a header (who it's from and to) and a payload (the data itself).</p></div>
+    <div class="card rv"><h3>What does it capture?</h3><p>Everything your network card sees on the chosen interface. It records the packets in a file, usually <code>.pcapng</code>, that you can open again later.</p></div>
+    <div class="card rv"><h3>A little history</h3><p>It began as <b>Ethereal</b> in the late 1990s and was renamed Wireshark in 2006. Today it understands thousands of protocols.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card rv"><h3>Why people use it</h3><ul class="clean">
+      <li>Find out why a connection is slow or failing</li><li>See which devices are talking and what they say</li><li>Learn how protocols like DNS, TCP and HTTP really work</li><li>Investigate suspicious traffic during an incident</li></ul></div>
+    <div class="card rv"><h3>What it can't do</h3><ul class="clean">
+      <li>It's an observer. It doesn't block or change traffic.</li><li>It can't read encrypted content, such as HTTPS pages, without the session keys.</li><li>It only sees traffic that reaches your capture point.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="capture"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">02 · First capture</div><h2>Six steps to your first packets</h2>
+  <p class="lede">Do this on your own computer and your own network.</p></div>
+  <div class="steps">
+    <div class="step rv"><div class="no">1</div><div><h3>Install it</h3><p>Download Wireshark from wireshark.org. On Windows the installer includes the capture driver (Npcap).</p></div></div>
+    <div class="step rv"><div class="no">2</div><div><h3>Pick an interface</h3><p>On the start screen, choose the connection you're using, such as Wi-Fi or Ethernet. The one with a moving line beside it has traffic.</p></div></div>
+    <div class="step rv"><div class="no">3</div><div><h3>Start the capture</h3><p>Click the blue shark-fin button (or press Ctrl+E). Packets start filling the list straight away.</p></div></div>
+    <div class="step rv"><div class="no">4</div><div><h3>Make some traffic</h3><p>Open a website, ping a device, or load a video. Each action creates packets you can look for.</p></div></div>
+    <div class="step rv"><div class="no">5</div><div><h3>Stop the capture</h3><p>Click the red square. A long capture gets huge and hard to read, so keep it short.</p></div></div>
+    <div class="step rv"><div class="no">6</div><div><h3>Filter and save</h3><p>Type a display filter to narrow the view, then save the capture with Ctrl+S as a <code>.pcapng</code> file.</p></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="window"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">03 · The window</div><h2>Try it: a working Wireshark window</h2>
+  <p class="lede">This is a practice capture of someone loading a web page. <b>Click a packet</b> to open it. <b>Type a filter</b>, or tap a suggestion, and watch the list change.</p></div>
+  <div class="win rv">
+    <div class="win-bar"><i></i><i></i><i></i><span style="margin-left:8px">practice-capture.pcapng</span></div>
+    <div class="fbar"><label for="flt">Display filter</label><input id="flt" type="text" spellcheck="false" autocomplete="off" placeholder="Try: tcp  or  ip.addr == 192.168.1.20" aria-describedby="fmsg"><span class="fstat" id="fmsg"></span></div>
+    <div class="chips" id="chips" aria-label="Suggested filters"></div>
+    <div class="plist"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody id="plist"></tbody></table></div>
+    <div class="lower"><div class="pane" id="details"></div><div class="pane" id="bytes"></div></div>
+  </div>
+  <div class="legend4">
+    <div><b class="n">1</b><span><b>Display filter.</b> Hides everything that doesn't match. Green means the filter is valid, red means it isn't.</span></div>
+    <div><b class="n">2</b><span><b>Packet list.</b> One row per packet, with time, source, destination, protocol and a summary.</span></div>
+    <div><b class="n">3</b><span><b>Packet details.</b> The selected packet opened layer by layer, from the Ethernet frame up to the application.</span></div>
+    <div><b class="n">4</b><span><b>Packet bytes.</b> The raw data in hex, with the readable text on the right.</span></div>
+  </div>
+  <div class="swatches" aria-label="Default colour rules"><span class="sw tcp">TCP</span><span class="sw udp">UDP / DNS</span><span class="sw http">HTTP</span><span class="sw arp">ARP</span><span class="sw err">TCP problem</span><span style="align-self:center;color:var(--muted)">Default colour rules, which you can change</span></div>
+  <div class="tip rv" style="margin-top:20px"><b>Look closely:</b><span>The web server's packets (203.0.113.10) carry the <b>router's</b> MAC address on the Ethernet layer. MAC addresses only cover the next hop on your local network, while IP addresses cover the whole journey.</span></div>
+</div></section>
+
+<section class="band" id="layers"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">04 · Layers</div><h2>Every packet is a set of envelopes</h2>
+  <p class="lede">Data gets wrapped in a new header at each layer on its way out. Wireshark's details pane shows those wrappers, outermost first.</p></div>
+  <div class="lay-wrap rv">
+    <div class="lay L4 on" id="lay"><b class="tg">Ethernet frame · MAC addresses</b>
+      <div class="lay L3 on"><b class="tg">IP packet · IP addresses</b>
+        <div class="lay L2 on"><b class="tg">TCP segment · ports, sequence numbers</b>
+          <div class="lay L1 on"><b class="tg">HTTP · the data</b><code>GET / HTTP/1.1
+Host: example.com</code></div></div></div></div>
+    <div><div class="lay-txt" id="layTxt"></div><div class="btnrow"><button class="btn primary" id="layNext" type="button">Wrap it</button><button class="btn" id="layReset" type="button">Start again</button></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="filters"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">05 · Filters</div><h2>Find the needle in the capture</h2>
+  <p class="lede">A busy network makes thousands of packets a minute. Filters are how you cut through. There are two kinds, and mixing them up is a classic mistake.</p></div>
+  <div class="grid g2">
+    <div class="card rv"><h3>Capture filter</h3><p>Set <b>before</b> you start. It decides what gets recorded at all, so everything else is thrown away. It uses a different syntax (BPF).</p><div style="margin-top:10px;display:grid;gap:6px"><code>host 192.168.1.20</code><code>port 53</code><code>tcp port 80</code><code>not arp</code></div></div>
+    <div class="card rv"><h3>Display filter</h3><p>Used <b>after</b> capturing. It only hides or shows packets you already have, so nothing is lost. This is the one you'll use most.</p><div style="margin-top:10px;display:grid;gap:6px"><code>dns</code><code>ip.addr == 192.168.1.20</code><code>tcp.port == 443</code><code>!arp</code></div></div>
+  </div>
+  <div class="tbl rv" style="margin-top:20px"><table>
+    <tr><th>Display filter</th><th>Shows</th><th>Try it</th></tr>
+    <tr><td><code>ip.addr == 192.168.1.20</code></td><td>Traffic to or from one IP address</td><td><button class="try" data-f="ip.addr == 192.168.1.20" type="button">Try</button></td></tr>
+    <tr><td><code>tcp.port == 80</code></td><td>TCP traffic on port 80</td><td><button class="try" data-f="tcp.port == 80" type="button">Try</button></td></tr>
+    <tr><td><code>dns</code></td><td>Only DNS packets</td><td><button class="try" data-f="dns" type="button">Try</button></td></tr>
+    <tr><td><code>http.request.method == "GET"</code></td><td>Web requests that fetch a page</td><td><button class="try" data-f='http.request.method == "GET"' type="button">Try</button></td></tr>
+    <tr><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td><td>The first packet of each new connection. A flood of these with no replies can point to a SYN flood.</td><td><button class="try" data-f="tcp.flags.syn == 1 && tcp.flags.ack == 0" type="button">Try</button></td></tr>
+    <tr><td><code>tcp.analysis.retransmission</code></td><td>Packets sent again because the first copy was lost. A common sign of a slow or flaky link.</td><td><button class="try" data-f="tcp.analysis.retransmission" type="button">Try</button></td></tr>
+    <tr><td><code>frame contains "example"</code></td><td>Any packet whose bytes contain that text</td><td><button class="try" data-f='frame contains "example"' type="button">Try</button></td></tr>
+    <tr><td><code>!arp</code> or <code>not arp</code></td><td>Everything except ARP</td><td><button class="try" data-f="!arp" type="button">Try</button></td></tr>
+  </table></div>
+  <p class="rv" style="margin-top:12px;color:var(--muted);font-size:.93rem">Join conditions with <code>&amp;&amp;</code> (and), <code>||</code> (or) and <code>!</code> (not). The practice window above understands these, plus brackets.</p>
+</div></section>
+
+<section class="band" id="handshake"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">06 · TCP handshake</div><h2>How a connection starts</h2>
+  <p class="lede">Before a browser can ask for a page, it and the server agree to talk. That takes three packets. You can find them as packets 5, 6 and 7 in the practice capture.</p></div>
+  <div class="hs rv">
+    <div class="host">Client<small>192.168.1.20</small></div>
+    <div class="lanes">
+      <div class="arr right s1"><span class="lb">SYN · Seq=0</span><span class="ln"></span></div>
+      <div class="arr left s2"><span class="lb">SYN, ACK · Seq=0 Ack=1</span><span class="ln"></span></div>
+      <div class="arr right s3"><span class="lb">ACK · Seq=1 Ack=1</span><span class="ln"></span></div>
+    </div>
+    <div class="host">Server<small>203.0.113.10</small></div>
+  </div>
+  <div class="hs-note rv" id="hsNote" aria-live="polite"></div>
+  <div class="btnrow rv" style="margin-top:14px"><button class="btn primary" id="hsPlay" type="button">&#9654; Play the handshake</button></div>
+  <div class="grid g3" style="margin-top:24px">
+    <div class="card rv"><h3>Closing: FIN</h3><p>When both sides are done, each sends a <b>FIN</b> and the other replies with an ACK. You'll see this at the end of the practice capture (packets 11 to 13).</p></div>
+    <div class="card rv"><h3>Refusing: RST</h3><p>A <b>RST</b> (reset) slams the connection shut. A server often sends one when nothing is listening on that port: "connection refused".</p></div>
+    <div class="card rv"><h3>Why it matters</h3><p>Slow handshakes point to latency. Missing replies point to a firewall or an offline host. Both are common support questions.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="protocols"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">07 · Protocols</div><h2>The ones you'll meet most</h2></div>
+  <div class="tbl rv"><table>
+    <tr><th>Protocol</th><th>Port</th><th>What it does</th><th>Filter</th></tr>
+    <tr><td>DNS</td><td>53</td><td>Turns names like example.com into IP addresses</td><td><code>dns</code></td></tr>
+    <tr><td>HTTP</td><td>80</td><td>Web pages, with no encryption</td><td><code>http</code></td></tr>
+    <tr><td>HTTPS / TLS</td><td>443</td><td>Web pages, encrypted. You see the handshake, not the content.</td><td><code>tls</code></td></tr>
+    <tr><td>SSH</td><td>22</td><td>Encrypted remote login</td><td><code>ssh</code></td></tr>
+    <tr><td>FTP</td><td>21</td><td>File transfer, with no encryption</td><td><code>ftp</code></td></tr>
+    <tr><td>Telnet</td><td>23</td><td>Old remote login, with no encryption</td><td><code>telnet</code></td></tr>
+    <tr><td>SMTP</td><td>25</td><td>Sending email between servers</td><td><code>smtp</code></td></tr>
+    <tr><td>DHCP</td><td>67 / 68</td><td>Hands out IP addresses to devices</td><td><code>dhcp</code></td></tr>
+    <tr><td>ARP</td><td>none</td><td>Finds the MAC address that belongs to an IP on the local network</td><td><code>arp</code></td></tr>
+    <tr><td>ICMP</td><td>none</td><td>Control messages, such as ping</td><td><code>icmp</code></td></tr>
+  </table></div>
+</div></section>
+
+<section class="band" id="stats"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">08 · Statistics and analysis</div><h2>Zoom out, then zoom in</h2>
+  <p class="lede">Don't read thousands of packets one by one. Start with the big picture, then dig in.</p></div>
+  <div class="grid g3">
+    <div class="card rv"><h3>Protocol Hierarchy</h3><p>Statistics menu. Shows what share of the capture is TCP, DNS, HTTP and so on. Great for spotting something unexpected.</p></div>
+    <div class="card rv"><h3>Conversations</h3><p>Statistics menu. Lists every pair of devices that talked, with packets and bytes. Sort by bytes to find the heavy users.</p></div>
+    <div class="card rv"><h3>Endpoints</h3><p>Statistics menu. Lists each device on its own, so you can see who sent and received the most.</p></div>
+    <div class="card rv"><h3>I/O Graphs</h3><p>Statistics menu. Plots traffic over time. Spikes and regular patterns stand out straight away.</p></div>
+    <div class="card rv"><h3>Expert Information</h3><p>Analyze menu. Wireshark flags problems for you, such as retransmissions, resets and malformed packets.</p></div>
+    <div class="card rv"><h3>Follow TCP Stream</h3><p>Analyze menu. Stitches a whole conversation back into readable text. Handy for plain HTTP, and a reminder of why encryption matters.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="uses"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">09 · Use cases</div><h2>What analysts look for</h2></div>
+  <div class="grid g2">
+    <div class="card rv"><h3>Troubleshooting</h3><ul class="clean">
+      <li><b>Slow page:</b> look for retransmissions and long gaps between request and reply.</li>
+      <li><b>Connection refused:</b> look for a RST straight after the SYN.</li>
+      <li><b>Site not found:</b> look for a DNS query with no response, or an error reply.</li>
+      <li><b>Duplicate IP trouble:</b> two different MAC addresses answering ARP for one IP.</li></ul></div>
+    <div class="card rv"><h3>Defending a network</h3><ul class="clean">
+      <li><b>Cleartext secrets:</b> logins or data in HTTP, FTP or Telnet, which is why those should be replaced with encrypted versions.</li>
+      <li><b>Odd destinations:</b> a device talking to an address it never normally contacts.</li>
+      <li><b>Regular beacons:</b> small packets leaving at exact intervals can mean an infected device checking in.</li>
+      <li><b>Strange DNS:</b> lookups for long, random-looking names.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="cases"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">10 · Case files</div><h2>Read the packets, solve the case</h2>
+  <p class="lede">Six scenarios from a defender's desk. Each shows what a capture might look like. Choose what you think is happening, then see how an analyst would respond. Every address and name is made up.</p></div>
+  <div class="case-tabs" id="caseTabs" role="tablist" aria-label="Case files"></div>
+  <div class="case" id="caseBox" aria-live="polite"></div>
+  <p class="score" style="margin-top:14px">Solved <b id="caseScore">0</b> of 6</p>
+</div></section>
+
+<section class="band" id="safety"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">11 · Stay legal</div><h2>Capture only what you're allowed to</h2></div>
+  <div class="grid g2">
+    <div class="tip warn rv" style="display:block"><b>The rule:</b> only capture on networks you own, or where you have clear permission. Capturing other people's traffic can break the law and people's privacy, even on a public Wi-Fi network.</div>
+    <div class="card rv"><h3>Good habits</h3><ul class="clean">
+      <li>Practise on your own home network, or on public sample captures</li>
+      <li>Keep captures short, and delete them when you're finished</li>
+      <li>Treat capture files as sensitive. They can hold names, addresses and passwords.</li>
+      <li>Remove or mask personal details before sharing a capture or screenshot</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="keys"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">12 · Shortcuts</div><h2>Move faster</h2><p class="lede">On a Mac, use Cmd in place of Ctrl.</p></div>
+  <div class="tbl rv"><table>
+    <tr><th>Keys</th><th>Does</th></tr>
+    <tr><td><code>Ctrl + E</code></td><td>Start or stop a capture</td></tr>
+    <tr><td><code>Ctrl + /</code></td><td>Jump to the display filter bar</td></tr>
+    <tr><td><code>Ctrl + F</code></td><td>Find a packet</td></tr>
+    <tr><td><code>Ctrl + G</code></td><td>Go to a packet number</td></tr>
+    <tr><td><code>Ctrl + M</code></td><td>Mark or unmark a packet</td></tr>
+    <tr><td><code>Ctrl + Alt + Shift + T</code></td><td>Follow the TCP stream</td></tr>
+    <tr><td><code>Ctrl + S</code></td><td>Save the capture</td></tr>
+  </table></div>
+</div></section>
+
+<section class="band" id="practice"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">13 · Practice</div><h2>Learn by doing</h2>
+  <p class="lede">Open one of the public sample captures on the Wireshark wiki, or capture your own safe traffic at home, and try these.</p></div>
+  <div class="grid g3">
+    <div class="card rv"><h3>Challenge 1</h3><p>Filter for <code>dns</code>. Which names were looked up, and what addresses came back?</p></div>
+    <div class="card rv"><h3>Challenge 2</h3><p>Find the first handshake. Which packet numbers are the SYN, SYN-ACK and ACK?</p></div>
+    <div class="card rv"><h3>Challenge 3</h3><p>Open Statistics, then Conversations. Which two devices exchanged the most bytes?</p></div>
+    <div class="card rv"><h3>Challenge 4</h3><p>Filter for <code>http</code>, then Follow TCP Stream. What does a plain-text request and reply look like?</p></div>
+    <div class="card rv"><h3>Challenge 5</h3><p>Filter for <code>tcp.analysis.retransmission</code>. Are there any? What was happening around them?</p></div>
+    <div class="card rv"><h3>Challenge 6</h3><p>Visit an HTTPS site while capturing. What can you see, and what can't you?</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="revise"><div class="wrap">
+  <div class="sec-head rv"><div class="eyebrow">14 · Revise</div><h2>Test yourself</h2><p class="lede">Tap a card to flip it.</p></div>
+  <div class="score"><span id="scoreTxt">0 of 0 flipped</span><button class="btn" id="resetCards" type="button">Reset cards</button></div>
+  <div class="cards" id="cards"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Sources and further reading</b></p>
+  <ul>
+    <li><a href="https://www.wireshark.org/docs/wsug_html_chunked/" target="_blank" rel="noopener">Wireshark User's Guide</a></li>
+    <li><a href="https://www.wireshark.org/docs/dfref/" target="_blank" rel="noopener">Wireshark Display Filter Reference</a></li>
+    <li><a href="https://wiki.wireshark.org/SampleCaptures" target="_blank" rel="noopener">Wireshark Sample Captures (practice files)</a></li>
+    <li><a href="https://www.wireshark.org/about.html" target="_blank" rel="noopener">About Wireshark</a></li>
+  </ul>
+  <p style="margin-top:14px">An independent study guide, not affiliated with the Wireshark project. The practice capture is invented for teaching, and the addresses are examples.</p>
+</div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* reveal */
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{threshold:.1});
+if(!reduce) document.querySelectorAll('.rv').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pre');io.observe(el)}});
+
+/* nav */
+const links=[...document.querySelectorAll('#navlinks a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function onScroll(){const h=document.documentElement;$('#prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  const i=secs.findLastIndex(s=>s.getBoundingClientRect().top<150);links.forEach((a,j)=>a.classList.toggle('on',j===i));}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* practice capture data */
+const IP={C:'192.168.1.20',R:'192.168.1.1',S:'203.0.113.10'};
+const MAC={C:'3c:22:fb:10:20:30',R:'00:00:5e:00:53:01'};
+const REQ='GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: Mozilla/5.0\r\nAccept: text/html\r\n\r\n';
+const RES='HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 1256\r\n\r\n<!doctype html><html><head><title>Example</title>';
+const DQ='example.com', DA='example.com A 203.0.113.10';
+function tcpInfo(sp,dp,fl,seq,ack,len){return `${sp} → ${dp} [${fl.join(', ')}] Seq=${seq} Ack=${ack} Win=64240 Len=${len}`}
+const RAW=[
+ {t:0,src:IP.C,dst:'Broadcast',proto:'ARP',cls:'arp',protos:['arp'],info:'Who has 192.168.1.1? Tell 192.168.1.20',app:{title:'Address Resolution Protocol (request)',kids:['Opcode: request (1)','Sender IP address: 192.168.1.20','Target IP address: 192.168.1.1']}},
+ {t:.012,src:IP.R,dst:IP.C,proto:'ARP',cls:'arp',protos:['arp'],info:'192.168.1.1 is at 00:00:5e:00:53:01',app:{title:'Address Resolution Protocol (reply)',kids:['Opcode: reply (2)','Sender MAC address: 00:00:5e:00:53:01','Sender IP address: 192.168.1.1']}},
+ {t:.02,src:IP.C,dst:IP.R,proto:'DNS',cls:'udp',protos:['ip','udp','dns'],udp:{sp:49500,dp:53},qry:DQ,payload:DQ,info:'Standard query 0x4f2a A example.com',app:{title:'Domain Name System (query)',kids:['Transaction ID: 0x4f2a','Queries: example.com, type A, class IN']}},
+ {t:.041,src:IP.R,dst:IP.C,proto:'DNS',cls:'udp',protos:['ip','udp','dns'],udp:{sp:53,dp:49500},qry:DQ,payload:DA,info:'Standard query response 0x4f2a A example.com A 203.0.113.10',app:{title:'Domain Name System (response)',kids:['Transaction ID: 0x4f2a','Answers: example.com, type A, addr 203.0.113.10']}},
+ {t:.043,src:IP.C,dst:IP.S,proto:'TCP',cls:'tcp',protos:['ip','tcp'],tcp:{sp:49152,dp:80,seq:0,ack:0,fl:['SYN']}},
+ {t:.071,src:IP.S,dst:IP.C,proto:'TCP',cls:'tcp',protos:['ip','tcp'],tcp:{sp:80,dp:49152,seq:0,ack:1,fl:['SYN','ACK']}},
+ {t:.071,src:IP.C,dst:IP.S,proto:'TCP',cls:'tcp',protos:['ip','tcp'],tcp:{sp:49152,dp:80,seq:1,ack:1,fl:['ACK']}},
+ {t:.072,src:IP.C,dst:IP.S,proto:'HTTP',cls:'http',protos:['ip','tcp','http'],tcp:{sp:49152,dp:80,seq:1,ack:1,fl:['PSH','ACK']},payload:REQ,method:'GET',info:'GET / HTTP/1.1',app:{title:'Hypertext Transfer Protocol',kids:['GET / HTTP/1.1','Host: example.com','User-Agent: Mozilla/5.0','Accept: text/html']}},
+ {t:.109,src:IP.S,dst:IP.C,proto:'HTTP',cls:'http',protos:['ip','tcp','http'],tcp:{sp:80,dp:49152,seq:1,ack:1+REQ.length,fl:['PSH','ACK']},payload:RES,info:'HTTP/1.1 200 OK  (text/html)',app:{title:'Hypertext Transfer Protocol',kids:['HTTP/1.1 200 OK','Content-Type: text/html','Content-Length: 1256']}},
+ {t:.31,src:IP.S,dst:IP.C,proto:'TCP',cls:'err',protos:['ip','tcp'],retrans:1,tcp:{sp:80,dp:49152,seq:1,ack:1+REQ.length,fl:['PSH','ACK']},payload:RES,pre:'[TCP Retransmission] '},
+ {t:.412,src:IP.C,dst:IP.S,proto:'TCP',cls:'tcp',protos:['ip','tcp'],tcp:{sp:49152,dp:80,seq:1+REQ.length,ack:1+RES.length,fl:['FIN','ACK']}},
+ {t:.44,src:IP.S,dst:IP.C,proto:'TCP',cls:'tcp',protos:['ip','tcp'],tcp:{sp:80,dp:49152,seq:1+RES.length,ack:2+REQ.length,fl:['FIN','ACK']}},
+ {t:.441,src:IP.C,dst:IP.S,proto:'TCP',cls:'tcp',protos:['ip','tcp'],tcp:{sp:49152,dp:80,seq:2+REQ.length,ack:2+RES.length,fl:['ACK']}}
+];
+const PK=RAW.map((p,i)=>{
+  p.no=i+1; p.payload=p.payload||'';
+  const ip=p.protos.includes('ip'), tcp=!!p.tcp, udp=!!p.udp;
+  p.len=ip?14+20+(tcp?20:8)+p.payload.length:42;
+  p.sp=tcp?p.tcp.sp:udp?p.udp.sp:null; p.dp=tcp?p.tcp.dp:udp?p.udp.dp:null;
+  p.flags={}; if(tcp)p.tcp.fl.forEach(f=>p.flags[f.toLowerCase()]=1);
+  if(tcp&&!p.info) p.info=(p.pre||'')+tcpInfo(p.tcp.sp,p.tcp.dp,p.tcp.fl,p.tcp.seq,p.tcp.ack,p.payload.length);
+  return p;
+});
+
+/* hero stream */
+$('#streamTrack').innerHTML=[...PK,...PK].map(p=>`<div class="srow ${p.cls}"><span>${p.t.toFixed(3)}</span><span>${p.proto}</span><span>${esc(p.src)} → ${esc(p.dst)}  ${esc(p.info)}</span><span>${p.len}</span></div>`).join('');
+
+/* window */
+function macOf(ip){return ip===IP.C?MAC.C:MAC.R}
+function layersFor(p){
+  const L=[];
+  L.push({t:`Frame ${p.no}: ${p.len} bytes on wire (${p.len*8} bits)`,k:[`Arrival time: +${p.t.toFixed(6)} seconds`,`Frame length: ${p.len} bytes`,`Protocols in frame: eth:${p.protos.join(':')}`]});
+  const sm=macOf(p.src), dm=p.dst==='Broadcast'?'ff:ff:ff:ff:ff:ff':macOf(p.dst);
+  L.push({t:`Ethernet II, Src: ${sm}, Dst: ${dm}`,k:[`Destination: ${dm}`,`Source: ${sm}`,`Type: ${p.protos.includes('arp')?'ARP (0x0806)':'IPv4 (0x0800)'}`]});
+  if(p.protos.includes('ip')) L.push({t:`Internet Protocol Version 4, Src: ${p.src}, Dst: ${p.dst}`,k:['Time to live: 64',`Protocol: ${p.tcp?'TCP (6)':'UDP (17)'}`,`Total length: ${p.len-14} bytes`]});
+  if(p.tcp){const t=p.tcp;L.push({t:`Transmission Control Protocol, Src Port: ${t.sp}, Dst Port: ${t.dp}, Seq: ${t.seq}, Ack: ${t.ack}, Len: ${p.payload.length}`,k:[`Flags: ${t.fl.join(', ')}`,'Window: 64240',`Payload: ${p.payload.length} bytes`]})}
+  if(p.udp) L.push({t:`User Datagram Protocol, Src Port: ${p.udp.sp}, Dst Port: ${p.udp.dp}`,k:[`Length: ${8+p.payload.length}`]});
+  if(p.app) L.push({t:p.app.title,k:p.app.kids});
+  return L;
+}
+function hexdump(s){
+  if(!s) return '<span class="dim">No payload (0 bytes). This packet only carries headers, which is normal for handshake and acknowledgement packets.</span>';
+  const b=[...s].map(c=>c.charCodeAt(0)&255);let out='';
+  for(let i=0;i<b.length;i+=16){const ch=b.slice(i,i+16);
+    const hex=ch.map(x=>x.toString(16).padStart(2,'0')).join(' ').padEnd(47,' ');
+    const asc=ch.map(x=>x>=32&&x<127?String.fromCharCode(x):'.').join('');
+    out+=`<span class="off">${i.toString(16).padStart(4,'0')}</span>  ${hex}  ${esc(asc)}\n`;}
+  return out;
+}
+const tb=$('#plist');
+tb.innerHTML=PK.map(p=>`<tr class="r-${p.cls}" tabindex="0" data-no="${p.no}"><td>${p.no}</td><td>${p.t.toFixed(3)}</td><td>${esc(p.src)}</td><td>${esc(p.dst)}</td><td>${p.proto}</td><td>${p.len}</td><td>${esc(p.info)}</td></tr>`).join('');
+function selectPk(no){
+  const p=PK[no-1];
+  tb.querySelectorAll('tr').forEach(r=>r.classList.toggle('sel',+r.dataset.no===no));
+  $('#details').innerHTML='<h4>Packet details</h4>'+layersFor(p).map((l,i)=>`<details ${i>=1?'open':''}><summary>${esc(l.t)}</summary>${l.k.map(k=>`<div class="kid">${esc(k)}</div>`).join('')}</details>`).join('');
+  $('#bytes').innerHTML='<h4>Packet bytes</h4><div class="hex">'+hexdump(p.payload)+'</div>';
+}
+tb.addEventListener('click',e=>{const r=e.target.closest('tr');if(r)selectPk(+r.dataset.no)});
+tb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr');if(r){e.preventDefault();selectPk(+r.dataset.no)}}});
+selectPk(8);
+
+/* display filter engine */
+const PROTOS=['eth','ip','tcp','udp','dns','http','arp'];
+function field(n,mode,v){
+  n=n.toLowerCase();
+  if(mode==='has'){
+    if(PROTOS.includes(n)) return p=>p.protos.includes(n)||n==='eth';
+    if(n==='tcp.analysis.retransmission') return p=>!!p.retrans;
+    const m=n.match(/^tcp\.flags\.(syn|ack|fin|rst|psh)$/); if(m){const k=m[1];return p=>!!p.tcp&&!!p.flags[k]}
+    throw Error('Unknown field: '+n);
+  }
+  if(mode==='contains'){ if(n==='frame') return p=>p.payload.includes(v)||p.info.includes(v); throw Error('Try: frame contains "text"') }
+  const m=n.match(/^tcp\.flags\.(syn|ack|fin|rst|psh)$/);
+  if(m){const k=m[1],want=(v==='1'||v==='true');return p=>!!p.tcp&&(!!p.flags[k])===want}
+  switch(n){
+    case 'ip.addr': return p=>p.protos.includes('ip')&&(p.src===v||p.dst===v);
+    case 'ip.src': return p=>p.protos.includes('ip')&&p.src===v;
+    case 'ip.dst': return p=>p.protos.includes('ip')&&p.dst===v;
+    case 'tcp.port': return p=>!!p.tcp&&(p.sp==v||p.dp==v);
+    case 'udp.port': return p=>!!p.udp&&(p.sp==v||p.dp==v);
+    case 'tcp.srcport': return p=>!!p.tcp&&p.sp==v;
+    case 'tcp.dstport': return p=>!!p.tcp&&p.dp==v;
+    case 'http.request.method': return p=>p.method===v;
+    case 'dns.qry.name': return p=>p.qry===v;
+  }
+  throw Error('Unknown field: '+n);
+}
+function compile(src){
+  const toks=(src.match(/"[^"]*"|\(|\)|&&|\|\||==|!=|!|[^\s()&|!="]+/g)||[]).map(t=>t==='and'?'&&':t==='or'?'||':t==='not'?'!':t);
+  let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+  function pOr(){let l=pAnd();while(peek()==='||'){next();const a=l,r=pAnd();l=p=>a(p)||r(p)}return l}
+  function pAnd(){let l=pNot();while(peek()==='&&'){next();const a=l,r=pNot();l=p=>a(p)&&r(p)}return l}
+  function pNot(){if(peek()==='!'){next();const x=pNot();return p=>!x(p)}return pAtom()}
+  function pAtom(){
+    const t=next(); if(t===undefined) throw Error('The filter ends too early');
+    if(t==='('){const e=pOr(); if(next()!==')') throw Error('Missing a closing bracket'); return e}
+    if(!/^[a-z][a-z0-9_.]*$/i.test(t)) throw Error('Unexpected '+t);
+    const op=peek();
+    if(op==='=='||op==='!='||op==='contains'){
+      next();let v=next(); if(v===undefined) throw Error('Missing a value after '+op);
+      v=v.replace(/^"|"$/g,''); const f=field(t,op==='contains'?'contains':'eq',v);
+      return op==='!='?p=>!f(p):f;
+    }
+    return field(t,'has');
+  }
+  if(!toks.length) return ()=>true;
+  const f=pOr(); if(i<toks.length) throw Error('Unexpected '+toks[i]); return f;
+}
+const flt=$('#flt'), fmsg=$('#fmsg');
+function applyFilter(){
+  const v=flt.value.trim();
+  try{
+    const f=compile(v);let n=0;
+    tb.querySelectorAll('tr').forEach(r=>{const show=f(PK[+r.dataset.no-1]);r.classList.toggle('hidden',!show);if(show)n++});
+    flt.className=v?'ok':'';fmsg.textContent=`Displayed ${n} of ${PK.length} packets`;
+  }catch(e){flt.className='bad';fmsg.textContent=e.message;}
+}
+flt.addEventListener('input',applyFilter);
+const CHIPS=['tcp','dns','http','ip.addr == 192.168.1.20','!arp','tcp.flags.syn == 1 && tcp.flags.ack == 0','tcp.analysis.retransmission','frame contains "example"'];
+$('#chips').innerHTML=CHIPS.map(c=>`<button class="chip" type="button" data-f="${esc(c).replace(/"/g,'&quot;')}">${esc(c)}</button>`).join('')+'<button class="chip" type="button" data-f="">Clear</button>';
+function setFilter(v){flt.value=v;applyFilter()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setFilter(b.dataset.f)});
+document.querySelectorAll('.try').forEach(b=>b.addEventListener('click',()=>{setFilter(b.dataset.f);$('#window').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
+applyFilter();
+
+/* layers */
+const LAY=[...document.querySelectorAll('.lay')].reverse(); // L1..L4
+const LAYT=[['The data','Start with what the app wants to send. Here it is a web request.'],['Add TCP','TCP adds source and destination ports and sequence numbers, so data arrives complete and in order.'],['Add IP','IP adds source and destination addresses so routers can send the packet across networks.'],['Add Ethernet','Ethernet adds MAC addresses for the next hop. This finished frame is what Wireshark captures.']];
+let ls=1,lt=null;
+function setLay(n){ls=n;LAY.forEach((el,i)=>el.classList.toggle('on',i<n));$('#layTxt').innerHTML=`<b>${n}. ${LAYT[n-1][0]}</b><p style="color:var(--muted)">${LAYT[n-1][1]}</p>`;$('#layNext').textContent=n===4?'Fully wrapped':'Wrap it';$('#layNext').disabled=n===4}
+$('#layNext').onclick=()=>{clearInterval(lt);if(ls<4)setLay(ls+1)};
+$('#layReset').onclick=()=>{clearInterval(lt);setLay(1)};
+if(reduce){setLay(4)}else{setLay(1);lt=setInterval(()=>{if(ls<4)setLay(ls+1);else clearInterval(lt)},2200)}
+
+/* handshake */
+const arrs=[...document.querySelectorAll('.arr')];
+const HS=[['1. SYN','The client says: "I\'d like to talk. My numbering starts at 0." Wireshark shows this as packet 5.'],['2. SYN, ACK','The server says: "Agreed. I got yours, and here is my own numbering." Packet 6.'],['3. ACK','The client says: "Got it." The connection is open, and data can flow. Packet 7, then the HTTP request in packet 8.']];
+const note=$('#hsNote');let hsBusy=false;
+function showHs(n){arrs.forEach((a,i)=>a.classList.toggle('on',i<n));note.innerHTML=n?`<b>${HS[n-1][0]}</b><p>${HS[n-1][1]}</p>`:'<p>Press play to watch the three packets go back and forth.</p>'}
+showHs(0);
+$('#hsPlay').onclick=async()=>{if(hsBusy)return;hsBusy=true;showHs(0);for(let n=1;n<=3;n++){await new Promise(r=>setTimeout(r,reduce?0:900));showHs(n)}hsBusy=false};
+
+/* case files */
+const CASES=[
+ {tab:'The noisy visitor',tag:'Recon',title:'The noisy visitor',
+  story:'The firewall shows one outside address connecting to your web server. You open the capture.',
+  rows:[['0.000','198.51.100.7','203.0.113.10','TCP','41230 → 21 [SYN]'],['0.001','198.51.100.7','203.0.113.10','TCP','41230 → 22 [SYN]'],['0.002','198.51.100.7','203.0.113.10','TCP','41230 → 23 [SYN]'],['0.003','198.51.100.7','203.0.113.10','TCP','41230 → 80 [SYN]'],['0.004','203.0.113.10','198.51.100.7','TCP','80 → 41230 [SYN, ACK]'],['0.004','203.0.113.10','198.51.100.7','TCP','21 → 41230 [RST, ACK]'],['0.005','198.51.100.7','203.0.113.10','TCP','41230 → 443 [SYN]']],
+  q:'What is the most likely explanation?',
+  opts:['A normal web page load','A port scan, looking for open services','A failed DNS lookup'],ans:1,
+  why:'One source sent SYNs to many different ports within milliseconds. Open ports answer with SYN-ACK, and closed ones answer with RST. A real browser would only talk to port 80 or 443.',
+  next:['Check whether the source is expected, such as your own vulnerability scanner','Rate-limit or block the address at the firewall','Review which ports are open and close any that are not needed','Watch for follow-up connections from the same address'],
+  flt:'tcp.flags.syn == 1 && tcp.flags.ack == 0'},
+ {tab:'Password in plain sight',tag:'Cleartext',title:'Password in plain sight',
+  story:'A user says file transfers to a supplier have been working fine. You capture the session to check how it is set up.',
+  rows:[['0.000','203.0.113.25','192.168.1.30','FTP','Response: 220 FTP server ready'],['0.050','192.168.1.30','203.0.113.25','FTP','Request: USER demo_user'],['0.080','203.0.113.25','192.168.1.30','FTP','Response: 331 Password required'],['0.120','192.168.1.30','203.0.113.25','FTP','Request: PASS example-password'],['0.160','203.0.113.25','192.168.1.30','FTP','Response: 230 Login successful']],
+  q:'What is the main security problem?',
+  opts:['FTP sends the username and password without encryption','The server replied too slowly','The client used the wrong port'],ans:0,
+  why:'Anyone who can see this traffic, such as someone on the same network, can read the login in plain text. This is why FTP and Telnet have been replaced by encrypted options.',
+  next:['Move to SFTP (over SSH) or FTPS (over TLS)','Treat the exposed password as compromised and change it','Block plain FTP at the firewall','Check who else could have seen this traffic'],
+  flt:'ftp.request.command == "PASS"'},
+ {tab:'The too-regular visitor',tag:'Beaconing',title:'The too-regular visitor',
+  story:'A laptop on the office network is flagged by an analyst for odd DNS behaviour. Here are its lookups over three minutes.',
+  rows:[['0.0','192.168.1.44','192.168.1.1','DNS','Standard query A a8f3k29xq1.updates-cdn.test'],['17.4','192.168.1.44','192.168.1.1','DNS','Standard query A www.example.com'],['60.0','192.168.1.44','192.168.1.1','DNS','Standard query A a8f3k29xq1.updates-cdn.test'],['120.0','192.168.1.44','192.168.1.1','DNS','Standard query A a8f3k29xq1.updates-cdn.test'],['180.0','192.168.1.44','192.168.1.1','DNS','Standard query A a8f3k29xq1.updates-cdn.test']],
+  q:'What stands out?',
+  opts:['One odd-looking name is looked up at an exact 60-second interval','The DNS server is the router','The queries use UDP'],ans:0,
+  why:'People browse irregularly, but software can "check in" on a timer. An exact interval plus a random-looking name is a classic sign of beaconing from an infected device. It is not proof, because some updaters and monitoring tools do the same, so it needs checking.',
+  next:['Identify the device and which program is making the lookups','Check the domain\'s reputation with a threat-intelligence source','If it looks malicious, isolate the device from the network','Scan the device and review what else it has contacted'],
+  flt:'dns && ip.src == 192.168.1.44'},
+ {tab:'Two devices, one address',tag:'ARP',title:'Two devices, one address',
+  story:'Users on one floor report slow, odd network behaviour. A capture on that segment shows these ARP packets.',
+  rows:[['0.0','00:00:5e:00:53:01','Broadcast','ARP','192.168.1.1 is at 00:00:5e:00:53:01'],['5.0','aa:bb:cc:dd:ee:99','192.168.1.20','ARP','192.168.1.1 is at aa:bb:cc:dd:ee:99'],['5.5','aa:bb:cc:dd:ee:99','192.168.1.21','ARP','192.168.1.1 is at aa:bb:cc:dd:ee:99'],['6.0','aa:bb:cc:dd:ee:99','192.168.1.22','ARP','192.168.1.1 is at aa:bb:cc:dd:ee:99']],
+  q:'What does this suggest?',
+  opts:['Normal behaviour, because ARP replies always match','A second device is claiming the router\'s address, which could be ARP spoofing or a configuration mistake','The router is offline'],ans:1,
+  why:'The router\'s address 192.168.1.1 is being claimed by a second MAC address. ARP has no built-in authentication, so a device can claim an address, and traffic meant for the router then goes through it. Wireshark\'s Expert Information flags duplicate addresses like this.',
+  next:['Find which switch port the unknown MAC is on','Check whether it is a misconfigured device, such as a second router','Turn on port security and dynamic ARP inspection on managed switches','Isolate the device if it is not authorised'],
+  flt:'arp.duplicate-address-detected'},
+ {tab:'Big upload at 3am',tag:'Data movement',title:'Big upload at 3am',
+  story:'You review Statistics, then Conversations, after an alert about unusual traffic. One workstation stands out. You cannot read the content, because it is encrypted.',
+  rows:[['Yesterday 14:10','192.168.1.52','203.0.113.60','TLS','Conversation: 12 MB sent, 3 MB received (a typical day)'],['03:02','192.168.1.52','198.51.100.90','TLS','Conversation: 4.8 GB sent, 52 MB received, lasting 40 minutes'],['03:42','192.168.1.52','198.51.100.90','TCP','Connection closed']],
+  q:'What should you do first?',
+  opts:['Ignore it, because encrypted traffic is always safe','Find out whether the transfer is expected, such as a scheduled backup or cloud sync','Delete the capture so nobody panics'],ans:1,
+  why:'You cannot see inside encrypted traffic, but volume, timing and destination still tell a story. A huge upload at night to a new address is worth checking. It may be a backup, or it may be data leaving.',
+  next:['Ask the device owner and check for scheduled backup or sync jobs','Look up the destination address and who owns it','If nothing explains it, isolate the device and escalate','Keep the capture as evidence'],
+  flt:'ip.addr == 192.168.1.52'},
+ {tab:'Door-knocking on SSH',tag:'Brute force',title:'Door-knocking on SSH',
+  story:'Your server\'s login service is open to the internet. The capture shows this pattern, and it carries on for several minutes.',
+  rows:[['0.0','198.51.100.23','203.0.113.10','TCP','52011 → 22 [SYN]'],['0.3','198.51.100.23','203.0.113.10','SSH','Client: Protocol (SSH-2.0)'],['1.1','198.51.100.23','203.0.113.10','TCP','52011 → 22 [FIN, ACK]'],['2.0','198.51.100.23','203.0.113.10','TCP','52012 → 22 [SYN]'],['2.3','198.51.100.23','203.0.113.10','SSH','Client: Protocol (SSH-2.0)'],['3.1','198.51.100.23','203.0.113.10','TCP','52012 → 22 [FIN, ACK]'],['4.0','198.51.100.23','203.0.113.10','TCP','52013 → 22 [SYN]'],['…','…','…','…','repeats every two seconds']],
+  q:'What is this most likely?',
+  opts:['Someone repeatedly trying to guess a login','A large file transfer','A normal admin session'],ans:0,
+  why:'Each short connection opens, says hello and closes after about a second, again and again from one address. A real admin session stays open. This pattern matches automated password guessing.',
+  next:['Check the server\'s authentication logs for failed logins','Block the address and add rate limiting or a tool such as fail2ban','Require keys and multi-factor authentication, and turn off password logins','Restrict SSH to a VPN or a short list of trusted addresses'],
+  flt:'tcp.port == 22 && tcp.flags.syn == 1 && tcp.flags.ack == 0'}
+];
+const caseSolved=new Array(CASES.length).fill(false), caseTabs=$('#caseTabs'), caseBox=$('#caseBox');let curCase=0;
+function renderCase(i){
+  curCase=i;const c=CASES[i];
+  [...caseTabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  caseBox.innerHTML=`<div><span class="tagp">${esc(c.tag)}</span><h3>Case ${i+1}: ${esc(c.title)}</h3></div>
+   <p class="story">${esc(c.story)}</p>
+   <div class="mini"><table><tr><th>Time</th><th>From</th><th>To</th><th>Protocol</th><th>Info</th></tr>${c.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>
+   <div class="q">${esc(c.q)}</div>
+   <div class="opts">${c.opts.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+   <div id="reveal"></div>`;
+  if(caseSolved[i]!==false) answerCase(i,caseSolved[i],true);
+}
+function answerCase(i,k,silent){
+  const c=CASES[i];if(!silent)caseSolved[i]=k;
+  const ok=k===c.ans;
+  caseBox.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===c.ans)b.classList.add('right');else if(n===k)b.classList.add('wrong')});
+  $('#reveal').innerHTML=`<div class="reveal"><div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div><p>${esc(c.why)}</p><h4>What a defender does next</h4><ul class="clean">${c.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><h4>Filter to find it</h4><div><code>${esc(c.flt)}</code></div><div class="btnrow">${i<CASES.length-1?'<button class="btn primary" id="nextCase" type="button">Next case</button>':''}</div></div>`;
+  const nb=$('#nextCase');if(nb)nb.onclick=()=>renderCase(i+1);
+  [...caseTabs.children].forEach((b,j)=>b.classList.toggle('done',caseSolved[j]!==false));
+  $('#caseScore').textContent=CASES.filter((cc,j)=>caseSolved[j]===cc.ans).length;
+}
+CASES.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='ctab';b.setAttribute('role','tab');b.textContent=`${i+1}. ${c.tab}`;b.onclick=()=>renderCase(i);caseTabs.appendChild(b)});
+caseBox.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answerCase(curCase,+b.dataset.k)});
+renderCase(0);
+
+/* flashcards */
+const qs=[
+ ['What does Wireshark do?','Captures network packets and shows them in a readable form'],
+ ['What was Wireshark originally called?','Ethereal'],
+ ['Capture filter or display filter: which one decides what gets recorded?','The capture filter. It is set before you start.'],
+ ['Which display filter shows only DNS packets?','dns'],
+ ['Which display filter shows traffic to or from one IP address?','ip.addr == 192.168.1.20'],
+ ['What is the order of the TCP handshake?','SYN, then SYN-ACK, then ACK'],
+ ['What does a black row with red text mean by default?','A TCP problem, such as a retransmission'],
+ ['What does a RST packet do?','Resets the connection. It is often sent when nothing is listening on the port.'],
+ ['Can Wireshark read HTTPS page content by default?','No. It is encrypted, so you need the session keys.'],
+ ['Which feature stitches a whole conversation into readable text?','Follow TCP Stream'],
+ ['Which ports do HTTP, HTTPS and DNS use?','80, 443 and 53'],
+ ['What do you need before capturing on a network?','Ownership of it, or clear permission'],
+ ['One address sends SYNs to many different ports in milliseconds. What does it look like?','A port scan, which is reconnaissance'],
+ ['Why is FTP a risk for logins?','It sends the username and password unencrypted'],
+ ['What can give away a possible infected device even when traffic is encrypted?','Odd timing, volume and destinations, such as exact-interval beacons or a huge night-time upload']];
+const cardsEl=$('#cards'),scoreTxt=$('#scoreTxt');
+function upd(){scoreTxt.textContent=`${cardsEl.querySelectorAll('.flip.on').length} of ${qs.length} flipped`}
+qs.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.className='flip';b.setAttribute('aria-label','Flashcard '+(i+1)+'. Tap to flip');
+  b.innerHTML=`<div class="in"><div class="face"><small>Question ${i+1}</small><div class="q">${esc(q[0])}</div><small style="text-transform:none;letter-spacing:0">Tap to reveal</small></div><div class="face back"><small>Answer</small><div class="a">${esc(q[1])}</div><small style="text-transform:none;letter-spacing:0">Tap to flip back</small></div></div>`;
+  b.onclick=()=>{b.classList.toggle('on');upd()};cardsEl.appendChild(b)});
+$('#resetCards').onclick=()=>{cardsEl.querySelectorAll('.flip').forEach(b=>b.classList.remove('on'));upd()};upd();
+</script>
+
+</body></html>
